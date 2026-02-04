@@ -15,7 +15,7 @@
 }
 
 body {
-  font-family: Inter;
+  font-family: Inter
   
 }
 
@@ -155,6 +155,7 @@ body {
   
 }
 
+
 /* -----------------------------------------------------------
    Scrollbar Styles
 ----------------------------------------------------------- */
@@ -250,6 +251,88 @@ body {
   @apply grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6;
 }
 
+/* custom property so we can animate the angle */
+@property --shine-angle {
+  syntax: '<angle>';
+  initial-value: 0deg;
+  inherits: false;
+}
+
+@keyframes spin-shine {
+  from {
+    --shine-angle: 0deg;
+  }
+  to {
+    --shine-angle: 360deg;
+  }
+}
+
+/* you already have this; just extend it */
+.shine-border {
+  position: relative;
+  border-radius: 1rem; /* match rounded-2xl */
+  padding: 1px;
+  background-image: linear-gradient(
+    120deg,
+    rgba(255, 255, 255, 0.1),
+    rgba(255, 255, 255, 1),
+    rgba(255, 255, 255, 0.1)
+  );
+  background-size: 200% 200%;
+  animation: shine-border 3s linear infinite;
+
+  /* base soft glow */
+  box-shadow:
+    0 0 25px 8px rgba(255, 255, 255, 0.18),
+    0 0 60px 18px rgba(255, 255, 255, 0.08);
+}
+
+.shine-border::before {
+  content: '';
+  position: absolute;
+  inset: -4px; /* a bit closer to the edge */
+  border-radius: inherit;
+  background-image: conic-gradient(
+    from var(--shine-angle),
+    transparent 0deg,
+    rgba(255, 255, 255, 0.4) 6deg,   /* softer, smaller bright arc */
+    transparent 26deg
+  );
+  filter: blur(10px);                /* less blur = fewer harsh halos */
+  opacity: 0.5;                      /* overall weaker glow */
+  pointer-events: none;
+  z-index: -1;
+  animation: spin-shine 7s linear infinite; /* slower orbit */
+}
+
+.shine-border-inner {
+  border-radius: inherit;
+}
+
+
+
+.timeline {
+  position: relative;
+}
+
+.timeline::before {
+  content: "";
+  position: absolute;
+  left: 1.5rem;
+  top: 0;          /* start at top of container */
+  bottom: 0;       /* end at bottom of container */
+  width: 0.35rem;
+  background-color: white;
+}
+
+
+/* adjust for larger screens if needed */
+@media (min-width: 768px) {
+  .timeline::before {
+    top: 0.75rem;
+    bottom: 2.5rem;
+  }
+}
 
 
 
