@@ -336,6 +336,63 @@ body {
 
 
 
+/* Project preview — gentle start, full dissolve into black at bottom */
+.project-preview-fade-soft {
+  opacity: 0.88;
+  filter: blur(0.25px) saturate(0.92);
+  transform: translateY(2px);
+  pointer-events: none;
+}
+
+.project-preview-fade-medium {
+  opacity: 0.48;
+  filter: blur(2px) saturate(0.55);
+  transform: translateY(8px) scale(0.985);
+  pointer-events: none;
+}
+
+.project-preview-fade-strong {
+  opacity: 0;
+  filter: blur(10px) saturate(0.08);
+  transform: translateY(14px) scale(0.94);
+  pointer-events: none;
+}
+
+@media (max-width: 1279px) {
+  .project-preview-fade-mobile-soft {
+    opacity: 0.88;
+    filter: blur(0.25px) saturate(0.92);
+    transform: translateY(2px);
+    pointer-events: none;
+  }
+
+  .project-preview-fade-mobile-medium {
+    opacity: 0.48;
+    filter: blur(2px) saturate(0.55);
+    transform: translateY(8px) scale(0.985);
+    pointer-events: none;
+  }
+
+  .project-preview-fade-mobile-strong {
+    opacity: 0;
+    filter: blur(10px) saturate(0.08);
+    transform: translateY(14px) scale(0.94);
+    pointer-events: none;
+  }
+}
+
+.projects-preview-fade-overlay {
+  background: linear-gradient(
+    to top,
+    rgb(0 0 0) 0%,
+    rgb(0 0 0) 12%,
+    rgb(0 0 0 / 0.92) 28%,
+    rgb(0 0 0 / 0.55) 50%,
+    rgb(0 0 0 / 0.12) 72%,
+    transparent 100%
+  );
+}
+
 /* -----------------------------------------------------------
    Base Variables
 ----------------------------------------------------------- */

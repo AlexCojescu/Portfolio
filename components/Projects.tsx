@@ -6,21 +6,68 @@ import { FaGithub } from "react-icons/fa";
 import { PiCopyBold } from "react-icons/pi";
 import {
   HiAcademicCap,
+  HiOutlineBeaker,
+  HiOutlineChartBar,
+  HiOutlineCodeBracket,
+  HiOutlineCommandLine,
+  HiOutlineCpuChip,
   HiOutlineCurrencyDollar,
+  HiOutlineDocumentMagnifyingGlass,
   HiOutlineLightBulb,
+  HiOutlineRocketLaunch,
+  HiOutlineServerStack,
+  HiOutlineShoppingCart,
   HiOutlineUserGroup,
 } from "react-icons/hi2";
 import Image from "next/image";
+import Link from "next/link";
+import { cn } from "@/lib/utils";
+
+const PREVIEW_LIMIT = 9;
+const FADE_START_INDEX = 6;
+const MOBILE_FADE_START_INDEX = 4;
+
+type ProjectCardsProps = {
+  limit?: number;
+  showLearnMore?: boolean;
+};
 
 const projects = [
   {
-    id: "time-series",
-    title: "Time Series Optimization Engine",
-    desc: "Custom high-performance time series analytics and forecasting with Python, offering sub-second predictions on market or ops data.",
+    id: "programmatic",
+    title: "Programmatic: Production Consumer Web Platform",
+    desc: "Performance-optimized Next.js consumer platform with integrated AI support, lead collection pipelines, and CDN-delivered image assets.",
     longDesc:
-      "This engine is optimized for streaming workloads, supports pluggable forecasting models (Prophet, ARIMA, deep nets), and integrates with queues and dashboards. It focuses on latency, observability, and flexible feature engineering.",
-    metadata: "Python • Time series • Low-latency",
-    icons: [{ Icon: HiOutlineLightBulb, label: "Innovation" }],
+      "Designed and deployed a consumer storefront leveraging Next.js SSR for near-instant page loads and SEO accessibility. Managed an asset transformation pipeline integrating ImageKit and BunnyCDN for real-time image compression, minimizing bandwidth costs and client-side rendering blockages.",
+    metadata: "Next.js • React • Clerk • Inngest • BunnyCDN • OpenAI",
+    icons: [{ Icon: HiOutlineServerStack, label: "Platform" }],
+  },
+  {
+    id: "vette-clothing",
+    title: "Vette Clothing: Multi-Vendor E-Commerce Platform",
+    desc: "Full-stack marketplace on Next.js 16 and PostgreSQL with Stripe payments, role-based admin panels, a RAG chatbot, and Inngest worker automation.",
+    longDesc:
+      "Production-ready multi-vendor marketplace using Next.js 16 App Router, React 19, and serverless Neon PostgreSQL with Redux Toolkit state management. Orchestrated Inngest event-driven workflows for Clerk webhook sync, integrated Stripe with webhook signature validation and dynamic tax/coupon logic, and deployed a RAG-based AI support chatbot via Vercel AI SDK and gpt-4o-mini.",
+    metadata: "Next.js 16 • React 19 • Prisma • Stripe • Inngest • RAG",
+    icons: [{ Icon: HiOutlineShoppingCart, label: "E-Commerce" }],
+  },
+  {
+    id: "open-semantic-search",
+    title: "Open Semantic Search: Document Intelligence",
+    desc: "Dockerized semantic search engine and NLP pipeline with OCR, entity extraction, and relational knowledge graphs from unstructured documents.",
+    longDesc:
+      "Configured a scalable ETL pipeline using Celery and RabbitMQ for async document processing via Tika and Tesseract OCR. Leveraged spaCy NER to populate a Neo4j graph database for interactive knowledge graph querying. Containerized the full microservice ecosystem (Solr, Django, Celery, Neo4j) via Docker Compose for reproducible CI/CD deployments.",
+    metadata: "Django • Solr • spaCy • Neo4j • Celery • Docker",
+    icons: [{ Icon: HiOutlineDocumentMagnifyingGlass, label: "NLP" }],
+  },
+  {
+    id: "deepeyes",
+    title: "DeepEyes: Multimodal VLM Reinforcement Learning",
+    desc: "Open-weight RL framework for Vision-Language Models that incentivizes step-by-step visual reasoning using PPO, GRPO, and Reinforce++.",
+    longDesc:
+      "An advanced RL training pipeline for VLMs that eliminates interaction collapse and enhances visual grounding. Co-designed end-to-end PPO/GRPO workflows, scaled Ray and vLLM serving across 32+ GPU clusters, and built custom RL environments (image_zoom_in_tool, visual search) subclassing Verl's ToolBase to feed visual coordinates back into the model's observation space.",
+    metadata: "PyTorch • VeRL • Ray • vLLM • Qwen-2.5-VL",
+    icons: [{ Icon: HiOutlineRocketLaunch, label: "RL" }],
   },
   {
     id: "bssi",
@@ -30,24 +77,24 @@ const projects = [
       "BSSI operates as a decentralized 'mutual fund' for the Solana ecosystem, providing automated exposure to a diversified portfolio of top Pump.fun memecoins (30%), blue-chip ecosystem tokens (30%), and community-voted assets (20%). The protocol utilizes a custom engine for weekly rebalancing via Jupiter, real-time NAV tracking, and a self-funding dividend mechanism that distributes 25-35% of profits to holders whenever the portfolio grows.",
     metadata: "Solana • DeFi • Index Fund • DAO",
     icons: [{ Icon: HiOutlineCurrencyDollar, label: "Finance" }],
-},
-{
-  id: "bi-pipeline",
-  title: "Automated Business Intelligence Pipeline",
-  desc: "Automated workflow for business prospecting—web scraping, data enrichment, CRM sync, and personalized analytics-ready datasets.",
-  longDesc:
-    "End-to-end lead ingestion, enrichment with third‑party APIs, scoring, and scheduled sync into CRM and reporting. Designed for low ops and clear monitoring.",
-  metadata: "Automation • Data pipelines • CRM",
-  icons: [{ Icon: PiCopyBold, label: "Pipeline" }],
-},
+  },
   {
-    id: "deepfake",
-    title: "Python Realistic Deepfake",
-    desc: "Advanced deepfake generator with custom GANs and image-to-image translation for authentic, flexible video synthesis.",
+    id: "bi-pipeline",
+    title: "Automated Business Intelligence Pipeline",
+    desc: "Automated workflow for business prospecting—web scraping, data enrichment, CRM sync, and personalized analytics-ready datasets.",
     longDesc:
-      "Built with custom GAN architectures and fine-grained controls for identity, style, and expression. Includes safety tooling, dataset pipelines, and experiment tracking.",
-    metadata: "GANs • Computer vision • Safety",
-    icons: [{ Icon: FaGithub, label: "Code" }],
+      "End-to-end lead ingestion, enrichment with third‑party APIs, scoring, and scheduled sync into CRM and reporting. Designed for low ops and clear monitoring.",
+    metadata: "Automation • Data pipelines • CRM",
+    icons: [{ Icon: PiCopyBold, label: "Pipeline" }],
+  },
+  {
+    id: "healthcare-dashboard",
+    title: "Patient Healthcare Analytics Dashboard",
+    desc: "Interactive medical dashboard processing 55,000+ clinical records with billing insights, admission metrics, and demographic distribution.",
+    longDesc:
+      "Built a reactive data visualization portal using Plotly Dash to display trends and patient admission metrics across 55,000+ records. Optimized Pandas grouping, filtering, and sorting for real-time performance on complex joins, styled with Dash Bootstrap Components for responsive grid alignment.",
+    metadata: "Python • Plotly Dash • Pandas • Plotly Express",
+    icons: [{ Icon: HiOutlineChartBar, label: "Analytics" }],
   },
   {
     id: "f1-model",
@@ -68,6 +115,15 @@ const projects = [
     icons: [{ Icon: HiOutlineUserGroup, label: "Team" }],
   },
   {
+    id: "mario-rl",
+    title: "MarioRL: Deep RL for Automated Gameplay",
+    desc: "DQN and PPO agents trained to play Super Mario Bros directly from raw pixel data with custom reward shaping and environment wrappers.",
+    longDesc:
+      "Implements Deep Q-Networks and Proximal Policy Optimization in PyTorch with custom wrapper classes for frame skipping, resizing, and grayscale conversion. Formulated tuned reward functions penalizing deaths and stagnation while rewarding rightward velocity and level progress to maximize training convergence.",
+    metadata: "Python • PyTorch • OpenAI Gym • Stable Baselines3",
+    icons: [{ Icon: HiOutlineCpuChip, label: "DRL" }],
+  },
+  {
     id: "esrgan",
     title: "Image Upscaling using ESRGAN",
     desc: "Super-res GAN for ultra-high-fidelity image restoration. Achieved clear medical imaging results with robust benchmarking.",
@@ -76,16 +132,90 @@ const projects = [
     metadata: "ESRGAN • Super-resolution • Imaging",
     icons: [{ Icon: HiAcademicCap, label: "Research" }],
   },
+  {
+    id: "autoresearch-os",
+    title: "Autoresearch-OS-Py: Local LLM Pretraining Loop",
+    desc: "Autonomous ML-Ops runner for rapid 5-minute pretraining experiments on a lightweight PyTorch GPT architecture, optimized for local hardware.",
+    longDesc:
+      "Built an automated research harness for continuous hyperparameter optimization—learning rate schedules, attention heads, and context window size—on transformer architectures. Integrated Apple Silicon (MPS) and CPU execution backends for low-latency training iteration feedback loops on local setups.",
+    metadata: "Python • PyTorch • MPS/CPU • NumPy",
+    icons: [{ Icon: HiOutlineBeaker, label: "Research" }],
+  },
+  {
+    id: "deepfake",
+    title: "Python Realistic Deepfake",
+    desc: "Advanced deepfake generator with custom GANs and image-to-image translation for authentic, flexible video synthesis.",
+    longDesc:
+      "Built with custom GAN architectures and fine-grained controls for identity, style, and expression. Includes safety tooling, dataset pipelines, and experiment tracking.",
+    metadata: "GANs • Computer vision • Safety",
+    icons: [{ Icon: FaGithub, label: "Code" }],
+  },
+  {
+    id: "time-series",
+    title: "Time Series Optimization Engine",
+    desc: "Custom high-performance time series analytics and forecasting with Python, offering sub-second predictions on market or ops data.",
+    longDesc:
+      "This engine is optimized for streaming workloads, supports pluggable forecasting models (Prophet, ARIMA, deep nets), and integrates with queues and dashboards. It focuses on latency, observability, and flexible feature engineering.",
+    metadata: "Python • Time series • Low-latency",
+    icons: [{ Icon: HiOutlineLightBulb, label: "Innovation" }],
+  },
+  {
+    id: "hermes-md",
+    title: "Hermes-MD: AI Coding Agent System Prompts",
+    desc: "Battle-tested prompting specifications, framework-agnostic system files, and reusable automation rules for agentic code generation.",
+    longDesc:
+      "Created structured instruction templates that prevent agent hallucination, optimize token usage (~700 tokens), and enhance code quality. Formalized workflow patterns adopted across multi-developer setups to streamline interactive agentic code generation with Claude Code, Cursor, and Hermes agent guidelines.",
+    metadata: "Markdown • System Instructions • Agent Guidelines",
+    icons: [{ Icon: HiOutlineLightBulb, label: "AI Tools" }],
+  },
+  {
+    id: "cpp-data-structures",
+    title: "C++ Data Structures & Memory Telemetry",
+    desc: "Bare-metal implementations of linked lists, chaining hash tables, and matrix manipulators focused on pointer geometry and cache efficiency.",
+    longDesc:
+      "Designed a C++ chaining hash table with dynamic bucket allocations, custom hashing functions, and optimal average O(1) searches. Authored a pointer-based C/C++ matrix library performing bracketless multi-pointer matrix multiplication with explicit type-casting to verify little-endian memory layouts.",
+    metadata: "C++ • C • G++ • Hash Tables • Linked Lists",
+    icons: [{ Icon: HiOutlineCodeBracket, label: "Low-level" }],
+  },
+  {
+    id: "c-memory-pointers",
+    title: "C Pointer Mechanics & Memory Isolation",
+    desc: "Deep investigation into C memory architecture—pointer arithmetic, dynamic allocation, reference passing, and debugging under LLDB/GDB.",
+    longDesc:
+      "Wrote secure C programs avoiding buffer overflows with custom string concatenation and dynamic array partitioners using explicit pointer offset arithmetic. Debugged and resolved memory leaks, wild pointers, and segmentation faults utilizing LLDB, GDB, and Valgrind.",
+    metadata: "C • GCC • LLDB • GDB • Valgrind",
+    icons: [{ Icon: HiOutlineCommandLine, label: "Systems" }],
+  },
+  {
+    id: "mips-assembly",
+    title: "MIPS-32 Assembly & Stack Geometry Suite",
+    desc: "Low-level suite demonstrating MIPS-32 stack frame allocation, register preservation across deep recursions, and machine instruction encoding.",
+    longDesc:
+      "Developed complex recursive algorithms (tree recursion, selection sort) directly in MIPS assembly, manually managing stack frame allocations ($sp), return addresses ($ra), and register states. Translated MIPS instruction sets into machine language binary across R-type, I-type, and J-type templates.",
+    metadata: "MIPS-32 Assembly • MARS Simulator",
+    icons: [{ Icon: HiOutlineCommandLine, label: "Assembly" }],
+  },
 ];
 
 const projectImages = [
-  "/TimeOptimization.png",
+  "/programmatic-project.png",
+  "/vette-project.png",
+  "/semantic-project.png",
+  "/deepeyes-project.png",
   "/bssi.png",
   "/LeadGenWorkflow.png",
-  "/DeepFake.png",
+  "/medical-project.png",
   "/F1ML.png",
   "/ChatbotChallenges.jpg",
+  "/mario-rl.png",
   "/ImageUpscale.jpg",
+  "/autoresearch-os.png",
+  "/DeepFake.png",
+  "/TimeOptimization.png",
+  "/hermes-md.png",
+  "/cpp-data-structures.png",
+  "/c-memory-pointers.png",
+  "/mips-assembly.png",
 ];
 
 const useOutsideClick = (callback: () => void) => {
@@ -105,7 +235,39 @@ const useOutsideClick = (callback: () => void) => {
   return ref;
 };
 
-export default function ProjectCards() {
+const getPreviewFadeClass = (
+  idx: number,
+  showLearnMore: boolean,
+  limit: number | undefined,
+  fadeStart: number,
+  variant: "desktop" | "mobile"
+) => {
+  if (!showLearnMore || limit !== PREVIEW_LIMIT || idx < fadeStart) {
+    return "";
+  }
+
+  const infix = variant === "mobile" ? "-mobile" : "";
+  if (idx === fadeStart) return `project-preview-fade${infix}-soft`;
+  if (idx === fadeStart + 1) return `project-preview-fade${infix}-medium`;
+  return `project-preview-fade${infix}-strong`;
+};
+
+const getPreviewItemClass = (
+  idx: number,
+  fadeClass: string,
+  isPreview: boolean
+) =>
+  cn(
+    fadeClass,
+    isPreview && idx >= MOBILE_FADE_START_INDEX + 2 && "max-xl:hidden"
+  );
+
+export default function ProjectCards({
+  limit,
+  showLearnMore = false,
+}: ProjectCardsProps) {
+  const visibleProjects = limit ? projects.slice(0, limit) : projects;
+  const isPreview = showLearnMore && limit === PREVIEW_LIMIT;
   const [current, setCurrent] = useState<(typeof projects)[number] | null>(
     null
   );
@@ -234,68 +396,110 @@ export default function ProjectCards() {
     </header>
 
 
-        <div className="grid grid-cols-1 gap-5 sm:gap-6 md:grid-cols-2 xl:grid-cols-3">
-          {projects.map((proj, idx) => (
-            <motion.article
-              key={proj.id}
-              layoutId={`project-card-${proj.id}`}
-              onClick={() => setCurrent(proj)}
-              className="relative flex cursor-pointer flex-col overflow-hidden rounded-3xl border border-neutral-800/80 bg-gradient-to-b from-neutral-900/80 via-neutral-900/60 to-black/80 p-4 shadow-[0_0_30px_rgba(0,0,0,0.8)]"
-            >
-              <div className="pointer-events-none absolute inset-x-10 top-0 h-24 translate-y-[-40%] rounded-full bg-gradient-to-b from-indigo-500/40 via-purple-500/10 to-transparent opacity-0 blur-3xl" />
+        <div className={cn("relative", isPreview && "pb-4")}>
+          <div className="grid grid-cols-2 gap-3 sm:gap-4 md:gap-5 xl:grid-cols-3 xl:gap-6">
+            {visibleProjects.map((proj, idx) => {
+              const fadeClass = cn(
+                getPreviewFadeClass(
+                  idx,
+                  showLearnMore,
+                  limit,
+                  MOBILE_FADE_START_INDEX,
+                  "mobile"
+                ),
+                getPreviewFadeClass(
+                  idx,
+                  showLearnMore,
+                  limit,
+                  FADE_START_INDEX,
+                  "desktop"
+                )
+              );
 
-              <motion.div
-                layoutId={`project-image-${proj.id}`}
-                className="relative mb-3 h-36 w-full overflow-hidden rounded-2xl border border-neutral-700/70 bg-neutral-900 sm:h-40"
-              >
-                <Image
-                  src={projectImages[idx]}
-                  alt={proj.title}
-                  fill
-                  className="object-cover"
-                  sizes="(max-width: 768px) 100vw, 400px"
-                  priority={idx < 2}
-                />
-                <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/60 via-black/10 to-transparent opacity-70 mix-blend-multiply" />
-              </motion.div>
-
-              <div className="flex flex-1 flex-col">
-                <motion.h3
-                  layoutId={`project-title-${proj.id}`}
-                  className="mb-1 text-base font-semibold text-white sm:text-lg"
+              return (
+                <div
+                  key={proj.id}
+                  className={getPreviewItemClass(idx, fadeClass, isPreview)}
                 >
-                  {proj.title}
-                </motion.h3>
-                <motion.p
-                  layoutId={`project-desc-${proj.id}`}
-                  className="mb-3 text-xs leading-relaxed text-neutral-300 sm:text-sm"
+                <motion.article
+                  layoutId={`project-card-${proj.id}`}
+                  onClick={() => setCurrent(proj)}
+                  className="relative flex h-full cursor-pointer flex-col overflow-hidden rounded-2xl border border-neutral-800/80 bg-gradient-to-b from-neutral-900/80 via-neutral-900/60 to-black/80 p-3 shadow-[0_0_30px_rgba(0,0,0,0.8)] sm:rounded-3xl sm:p-4"
                 >
-                  {proj.desc}
-                </motion.p>
+                  <div className="pointer-events-none absolute inset-x-6 top-0 h-20 translate-y-[-40%] rounded-full bg-gradient-to-b from-indigo-500/40 via-purple-500/10 to-transparent opacity-0 blur-3xl sm:inset-x-10 sm:h-24" />
 
-                <div className="mt-auto flex items-center justify-between pt-1">
                   <motion.div
-                    layoutId={`project-meta-${proj.id}`}
-                    className="flex gap-2"
+                    layoutId={`project-image-${proj.id}`}
+                    className="relative mb-2 h-24 w-full overflow-hidden rounded-xl border border-neutral-700/70 bg-neutral-900 sm:mb-3 sm:h-36 sm:rounded-2xl md:h-40"
                   >
-                    {proj.icons.map(({ Icon, label }) => (
-                      <button
-                        key={label}
-                        type="button"
-                        title={label}
-                        className="flex h-8 w-8 items-center justify-center rounded-full bg-neutral-900/60 text-neutral-300 ring-1 ring-neutral-700/60"
-                      >
-                        <Icon className="h-4 w-4" />
-                      </button>
-                    ))}
+                    <Image
+                      src={getImageFor(proj)}
+                      alt={proj.title}
+                      fill
+                      className="object-cover"
+                      sizes="(max-width: 1280px) 50vw, 400px"
+                      priority={idx < 4}
+                    />
+                    <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/60 via-black/10 to-transparent opacity-70 mix-blend-multiply" />
                   </motion.div>
-                  <span className="text-[10px] sm:text-xs text-neutral-500">
-                    Tap for details
-                  </span>
+
+                  <div className="flex flex-1 flex-col">
+                    <motion.h3
+                      layoutId={`project-title-${proj.id}`}
+                      className="mb-1 line-clamp-2 text-[13px] font-semibold leading-snug text-white sm:text-base md:text-lg"
+                    >
+                      {proj.title}
+                    </motion.h3>
+                    <motion.p
+                      layoutId={`project-desc-${proj.id}`}
+                      className="mb-2 line-clamp-3 text-[10px] leading-relaxed text-neutral-300 sm:mb-3 sm:line-clamp-none sm:text-xs md:text-sm"
+                    >
+                      {proj.desc}
+                    </motion.p>
+
+                    <div className="mt-auto flex items-center justify-between gap-1 pt-1">
+                      <motion.div
+                        layoutId={`project-meta-${proj.id}`}
+                        className="flex gap-1.5 sm:gap-2"
+                      >
+                        {proj.icons.map(({ Icon, label }) => (
+                          <button
+                            key={label}
+                            type="button"
+                            title={label}
+                            className="flex h-7 w-7 items-center justify-center rounded-full bg-neutral-900/60 text-neutral-300 ring-1 ring-neutral-700/60 sm:h-8 sm:w-8"
+                          >
+                            <Icon className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
+                          </button>
+                        ))}
+                      </motion.div>
+                      <span className="hidden text-[10px] text-neutral-500 sm:inline sm:text-xs">
+                        Tap for details
+                      </span>
+                    </div>
+                  </div>
+                </motion.article>
                 </div>
+              );
+            })}
+          </div>
+
+          {isPreview ? (
+            <>
+              <div
+                aria-hidden
+                className="projects-preview-fade-overlay pointer-events-none absolute inset-x-0 bottom-0 h-[34%] sm:h-[32%] xl:h-[56%]"
+              />
+              <div className="absolute inset-x-0 bottom-24 z-10 flex justify-center sm:bottom-28 md:bottom-32 xl:bottom-64">
+                <Link
+                  href="/projects"
+                  className="text-xl font-semibold tracking-wide text-white transition hover:text-indigo-200 sm:text-2xl md:text-3xl xl:text-4xl"
+                >
+                  Learn More
+                </Link>
               </div>
-            </motion.article>
-          ))}
+            </>
+          ) : null}
         </div>
       </div>
     </section>
