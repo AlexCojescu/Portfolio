@@ -198,7 +198,7 @@ const projects = [
 ];
 
 const projectImages = [
-  "/programmatic-project.png",
+  "/Programmatic-project.png",
   "/vette-project.png",
   "/semantic-project.png",
   "/deepeyes-project.png",
