@@ -204,7 +204,7 @@ const projectImages = [
   "/deepeyes-project.png",
   "/bssi.png",
   "/LeadGenWorkflow.png",
-  "/medical-project.png",
+  "/Medical-project.png",
   "/F1ML.png",
   "/ChatbotChallenges.jpg",
   "/mario-rl.png",

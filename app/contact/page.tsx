@@ -1,13 +1,5 @@
-import Contactme from "@/components/Contactme";
+import ContactForm from "@/components/Contactme";
 
-
-export default function Home() {
-  return (
-    <>
-
-    <Contactme />
-     
-    </>
-
-  )
+export default function ContactPage() {
+  return <ContactForm />;
 }

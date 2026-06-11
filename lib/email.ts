@@ -2,9 +2,17 @@
 
 import { z } from "zod";
 import { formSchema } from "./schemas";
-import { Resend } from 'resend';
+import { Resend } from "resend";
 
 const resend = new Resend(process.env.RESEND_API_KEY);
+
+const escapeHtml = (value: string) =>
+  value
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
 
 export const send = async (emailFormData: z.infer<typeof formSchema>) => {
   // Validate environment variables
@@ -25,10 +33,10 @@ export const send = async (emailFormData: z.infer<typeof formSchema>) => {
       subject: `New Contact Form Submission from ${emailFormData.firstName} ${emailFormData.lastName}`,
       html: `
         <h2>New Contact Form Submission</h2>
-        <p><strong>Name:</strong> ${emailFormData.firstName} ${emailFormData.lastName}</p>
-        <p><strong>Email:</strong> ${emailFormData.email}</p>
+        <p><strong>Name:</strong> ${escapeHtml(emailFormData.firstName)} ${escapeHtml(emailFormData.lastName)}</p>
+        <p><strong>Email:</strong> ${escapeHtml(emailFormData.email)}</p>
         <p><strong>Message:</strong></p>
-        <p>${emailFormData.message}</p>
+        <p>${escapeHtml(emailFormData.message)}</p>
       `
     });
 

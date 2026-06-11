@@ -1,15 +1,11 @@
-import MyWorkSection from "@/components/Projects";
-import Projects from "@/components/MyWork";
+import MyWork from "@/components/MyWork";
+import ProjectCards from "@/components/Projects";
 
-export default function Home() {
+export default function ProjectsPage() {
   return (
     <>
-
-    <MyWorkSection />
-      <Projects />
-      
-     
+      <ProjectCards />
+      <MyWork />
     </>
-
-  )
+  );
 }

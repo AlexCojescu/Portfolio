@@ -30,7 +30,7 @@ const experiences: ExperienceEntry[] = [
   {
     company: "VetteClothing",
     role: "Founder • Full-Stack Engineer",
-    period: "Year – Year (update as needed)",
+    period: "2024 – Present",
     description:
       "Built a fully custom full-stack e-commerce platform (Next.js/Node.js/PostgreSQL) instead of relying on Shopify or templates. Implemented a proprietary inventory management system, secure JWT-based auth, and an integrated RAG-powered styling assistant that queries vector embeddings of the catalog to deliver context-aware outfit recommendations and upsells.",
     link: { href: "https://vetteclothing.com", label: "Visit VetteClothing" },
@@ -91,7 +91,7 @@ function TimelineItem({
             href={entry.link.href}
             target="_blank"
             rel="noopener noreferrer"
-            className="text-blue-600 hover:underline"
+            className="text-sky-400 hover:underline"
           >
             {entry.link.label}
           </a>
@@ -111,7 +111,7 @@ const Experience = () => {
   return (
     <section className="bg-black py-20 px-6">
       <div className="flex justify-center mb-12">
-        <h1 className="text-4xl font-bold text-white relative inline-block">
+        <h2 className="text-4xl font-bold text-white relative inline-block">
           Skills & Experience
           <span
             className={`absolute left-0 bottom-0 h-1 bg-white -mb-2 transition-all ease-in-out ${
@@ -119,7 +119,7 @@ const Experience = () => {
             }`}
             style={{ transitionDuration: "2000ms" }}
           />
-        </h1>
+        </h2>
       </div>
 
       <div className="max-w-4xl mx-auto">

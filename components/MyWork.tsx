@@ -2,7 +2,7 @@
 
 import React, { useState, useEffect } from "react";
 import Image from "next/image";
-import { motion, Variants } from "framer-motion";
+import { motion, Variants } from "motion/react";
 import Link from "next/link";
 
 type Project = {
@@ -17,7 +17,10 @@ type Project = {
 
 const MOBILE_BREAKPOINT = 768;
 
-const Projects = () => {
+const linkButtonClassName =
+  "inline-flex items-center justify-center gap-2 rounded-lg bg-white font-bold text-[#181414] transition-all hover:bg-gray-200";
+
+const MyWork = () => {
   const [isMobile, setIsMobile] = useState<boolean | null>(null);
 
   useEffect(() => {
@@ -39,13 +42,13 @@ const Projects = () => {
       title: "Digital AI Process Consultant",
       description: "Integrate advanced agentic and generative AI solutions",
       image: "/LogoLargeSpace.png",
-      url: "https://programmatic.it.com//",
+      url: "https://programmatic.it.com/",
       techIcons: [
         { name: "React", src: "/react.png" },
         { name: "CSS", src: "/css.png" },
         { name: "Typescript", src: "/typescript.png" },
         { name: "Node.js", src: "/nodejs.png" },
-        { name: "Stripe", src: "/stripe.png" },
+        { name: "Stripe", src: "/Stripe.png" },
       ],
       video: undefined,
     },
@@ -66,8 +69,8 @@ const Projects = () => {
     {
       id: "clothing-store",
       title: "Clothing Store",
-      description: "Complete gallery and booking experience",
-      image: "https://ImperialMobileGallery.b-cdn.net/IMG_2208%202.jpg",
+      description: "Multi-vendor e-commerce storefront with catalog and checkout",
+      image: "https://imperialmobilegallery.b-cdn.net/IMG_2208%202.jpg",
       url: "https://www.vetteclothing.com/",
       techIcons: [
         { name: "React", src: "/react.png" },
@@ -138,7 +141,7 @@ const Projects = () => {
   return (
     <div className="bg-black text-white py-10 md:py-20 px-4 md:px-6">
       <div className="w-full max-w-4xl mx-auto">
-        <motion.h1
+        <motion.h2
           className="text-3xl md:text-5xl font-bold mb-8 md:mb-12 text-center md:text-left"
           initial={{ opacity: 0, y: 20 }}
           whileInView={{ opacity: 1, y: 0 }}
@@ -146,7 +149,7 @@ const Projects = () => {
           transition={{ duration: 0.6 }}
         >
           My Work
-        </motion.h1>
+        </motion.h2>
 
         <div className="space-y-10 md:space-y-20 lg:space-y-24">
           {projects.map((project, projectIndex) => (
@@ -272,11 +275,9 @@ const Projects = () => {
                       href={project.url}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="flex-1"
+                      className={`${linkButtonClassName} flex-1 w-full px-4 py-2.5 text-sm font-semibold text-black touch-manipulation`}
                     >
-                      <button className="w-full bg-white text-black px-4 py-2.5 rounded-lg text-sm font-semibold hover:bg-gray-200 transition-colors flex items-center justify-center gap-2 touch-manipulation">
-                        Learn More <span className="text-base">→</span>
-                      </button>
+                      Learn More <span className="text-base">→</span>
                     </Link>
                     <div className="flex gap-2 flex-shrink-0">
                       {project.techIcons.slice(0, 3).map((icon) => (
@@ -303,13 +304,12 @@ const Projects = () => {
                         href={project.url}
                         target="_blank"
                         rel="noopener noreferrer"
+                        className={`${linkButtonClassName} px-4 py-2 text-base md:px-6 md:py-3 md:text-xl`}
                       >
-                        <button className="bg-white text-[#181414] px-4 py-2 md:px-6 md:py-3 text-base md:text-xl rounded-lg font-bold hover:bg-gray-200 transition-all flex items-center gap-2">
-                          Learn More{" "}
-                          <span className="text-lg md:text-2xl transition-all duration-300">
-                            →
-                          </span>
-                        </button>
+                        Learn More{" "}
+                        <span className="text-lg md:text-2xl transition-all duration-300">
+                          →
+                        </span>
                       </Link>
                     </motion.div>
                     <motion.div
@@ -349,17 +349,6 @@ const Projects = () => {
                   />
                 )}
               </motion.div>
-
-              {!isMobile && (project.image || project.video) && (
-                <motion.span
-                  className="absolute h-1 bg-white left-1/2 transform -translate-x-1/2"
-                  style={{ bottom: "-12px" }}
-                  initial={{ width: 0 }}
-                  whileInView={{ width: "100%" }}
-                  viewport={{ once: true, amount: 0.8 }}
-                  transition={{ duration: 1, ease: "easeInOut" }}
-                />
-              )}
             </motion.div>
           ))}
         </div>
@@ -368,4 +357,4 @@ const Projects = () => {
   );
 };
 
-export default Projects;
+export default MyWork;

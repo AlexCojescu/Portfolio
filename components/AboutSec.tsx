@@ -49,8 +49,11 @@ const AboutSec = () => {
                 {section.title}
               </h3>
               <div className="space-y-4">
-                {section.paragraphs.map((paragraph) => (
-                  <p key={paragraph.slice(0, 40)} className="leading-relaxed text-zinc-300">
+                {section.paragraphs.map((paragraph, index) => (
+                  <p
+                    key={`${section.title}-${index}`}
+                    className="leading-relaxed text-zinc-300"
+                  >
                     {paragraph}
                   </p>
                 ))}

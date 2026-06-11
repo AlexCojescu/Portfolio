@@ -5,16 +5,6 @@ const Footer = () => {
   return (
     <footer className="bg-black text-white py-10">
       <div className="padding-container max-container flex flex-col gap-8">
-        {/* Logo */}
-        <div className="flex justify-between items-center">
-          
-          {/* Social Links */}
-          <div className="flex gap-4">
-          
-          </div>
-        </div>
-
-        {/* Footer Links */}
         <div className="flex flex-col sm:flex-row justify-between gap-8">
           <FooterColumn title="Resources">
             <Link href="/about">About</Link>
