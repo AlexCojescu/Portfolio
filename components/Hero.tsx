@@ -60,7 +60,7 @@ const Hero = () => {
                         } overflow-hidden origin-top-right`}
                       >
                         <a
-                          href="https://github.com/alexcojsecu"
+                          href="https://github.com/AlexCojescu"
                           className="p-3 bg-zinc-700 rounded-md text-white hover:bg-zinc-600 transition-all touch-manipulation flex items-center justify-center"
                           target="_blank"
                           rel="noopener noreferrer"
@@ -139,7 +139,7 @@ const Hero = () => {
                     <span className="leading-normal">Los Angeles, California</span>
                   </div>
                   <p className="text-zinc-300 text-sm sm:text-base leading-relaxed">
-                    I&apos;m a second-year computer science major at UC Merced with interests in deep learning and AI strategy consulting
+                    I&apos;m a third-year computer science major at UC Merced with interests in deep learning, AI strategy consulting, and business operations
                   </p>
                 </div>
               </div>

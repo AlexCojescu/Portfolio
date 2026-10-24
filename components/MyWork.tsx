@@ -56,8 +56,8 @@ const MyWork = () => {
       id: "mobile-detailing",
       title: "Mobile Detailing Business",
       description: "Complete gallery and booking experience",
-      image: "https://imperialmobilegallery.b-cdn.net/HeroPageFR.jpg",
-      url: "https://www.imperialmobile.org/",
+      image: "/ImperialMobile.jpg",
+      url: "https://imperial-mobile.vercel.app/",
       techIcons: [
         { name: "React", src: "/react.png" },
         { name: "CSS", src: "/css.png" },
@@ -70,7 +70,7 @@ const MyWork = () => {
       id: "clothing-store",
       title: "Clothing Store",
       description: "Multi-vendor e-commerce storefront with catalog and checkout",
-      image: "https://imperialmobilegallery.b-cdn.net/IMG_2208%202.jpg",
+      image: "/clothinghero.jpg",
       url: "https://www.vetteclothing.com/",
       techIcons: [
         { name: "React", src: "/react.png" },

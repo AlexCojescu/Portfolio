@@ -17,7 +17,7 @@ const experiences: ExperienceEntry[] = [
     period: "October 2025 – Present",
     description:
       "Building an AI consultancy focused on agentic automation for businesses. Design and implement custom multi-agent systems (LangGraph/AutoGPT-style) with persistent memory, tool orchestration, and error recovery—moving beyond basic API chaining and low-code flows. Ship end-to-end pipelines that turn messy operational data into reliable, production-grade automations.",
-    link: { href: "https://programmatic.it.com", label: "Visit Programmatic" },
+    link: { href: "https://www.programmaticit.com/", label: "Visit Programmatic" },
   },
   {
     company: "Imperial Mobile",
@@ -25,7 +25,7 @@ const experiences: ExperienceEntry[] = [
     period: "October 2021 – March 2024",
     description:
       "Bootstrapped and ran a profitable mobile detailing business to ~$10k/month in revenue while owning the entire digital stack—booking, customer messaging, and marketing site. Designed and iterated the website UX, implemented SEO-driven landing pages, and used analytics to optimize conversion from visits to bookings.",
-    link: { href: "https://imperialmobile.org", label: "Visit ImperialMobile" },
+    link: { href: "https://imperial-mobile.vercel.app/", label: "Visit ImperialMobile" },
   },
   {
     company: "VetteClothing",
@@ -49,7 +49,7 @@ const experiences: ExperienceEntry[] = [
     period: "May 2023 – Present",
     description:
       "Explore deep learning, agents, and MLOps through self-directed projects and open source contributions. Work on systems ranging from time series forecasting and retrieval-augmented generation to computer vision, documenting experiments publicly on GitHub to build a transparent track record.",
-    link: { href: "https://github.com/alexcojsecu", label: "github.com/alexcojsecu" },
+    link: { href: "https://github.com/alexcojescu", label: "github.com/alexcojescu" },
   },
 ];
 

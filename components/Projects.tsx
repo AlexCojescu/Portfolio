@@ -32,10 +32,21 @@ type ProjectCardsProps = {
   showLearnMore?: boolean;
 };
 
-const projects = [
+type Project = {
+  id: string;
+  title: string;
+  href?: string;
+  desc: string;
+  longDesc: string;
+  metadata: string;
+  icons: { Icon: React.ComponentType<{ className?: string }>; label: string }[];
+};
+
+const projects: Project[] = [
   {
     id: "programmatic",
     title: "Programmatic: Production Consumer Web Platform",
+    href: "https://www.programmaticit.com/",
     desc: "Performance-optimized Next.js consumer platform with integrated AI support, lead collection pipelines, and CDN-delivered image assets.",
     longDesc:
       "Designed and deployed a consumer storefront leveraging Next.js SSR for near-instant page loads and SEO accessibility. Managed an asset transformation pipeline integrating ImageKit and BunnyCDN for real-time image compression, minimizing bandwidth costs and client-side rendering blockages.",
@@ -45,6 +56,7 @@ const projects = [
   {
     id: "vette-clothing",
     title: "Vette Clothing: Multi-Vendor E-Commerce Platform",
+    href: "https://www.vetteclothing.com/",
     desc: "Full-stack marketplace on Next.js 16 and PostgreSQL with Stripe payments, role-based admin panels, a RAG chatbot, and Inngest worker automation.",
     longDesc:
       "Production-ready multi-vendor marketplace using Next.js 16 App Router, React 19, and serverless Neon PostgreSQL with Redux Toolkit state management. Orchestrated Inngest event-driven workflows for Clerk webhook sync, integrated Stripe with webhook signature validation and dynamic tax/coupon logic, and deployed a RAG-based AI support chatbot via Vercel AI SDK and gpt-4o-mini.",
@@ -54,6 +66,7 @@ const projects = [
   {
     id: "open-semantic-search",
     title: "Open Semantic Search: Document Intelligence",
+    href: "https://github.com/AlexCojescu/Enterprise-Semantic-Search-NLP-Knowledge-Graph-Platform",
     desc: "Dockerized semantic search engine and NLP pipeline with OCR, entity extraction, and relational knowledge graphs from unstructured documents.",
     longDesc:
       "Configured a scalable ETL pipeline using Celery and RabbitMQ for async document processing via Tika and Tesseract OCR. Leveraged spaCy NER to populate a Neo4j graph database for interactive knowledge graph querying. Containerized the full microservice ecosystem (Solr, Django, Celery, Neo4j) via Docker Compose for reproducible CI/CD deployments.",
@@ -63,6 +76,7 @@ const projects = [
   {
     id: "deepeyes",
     title: "DeepEyes: Multimodal VLM Reinforcement Learning",
+    href: "https://github.com/AlexCojescu/Incentivizing-Thinking-with-Images-Reinforcement-Learning",
     desc: "Open-weight RL framework for Vision-Language Models that incentivizes step-by-step visual reasoning using PPO, GRPO, and Reinforce++.",
     longDesc:
       "An advanced RL training pipeline for VLMs that eliminates interaction collapse and enhances visual grounding. Co-designed end-to-end PPO/GRPO workflows, scaled Ray and vLLM serving across 32+ GPU clusters, and built custom RL environments (image_zoom_in_tool, visual search) subclassing Verl's ToolBase to feed visual coordinates back into the model's observation space.",
@@ -81,6 +95,7 @@ const projects = [
   {
     id: "bi-pipeline",
     title: "Automated Business Intelligence Pipeline",
+    href: "https://github.com/AlexCojescu/Automotive-Lead-Vertical-",
     desc: "Automated workflow for business prospecting—web scraping, data enrichment, CRM sync, and personalized analytics-ready datasets.",
     longDesc:
       "End-to-end lead ingestion, enrichment with third‑party APIs, scoring, and scheduled sync into CRM and reporting. Designed for low ops and clear monitoring.",
@@ -90,6 +105,7 @@ const projects = [
   {
     id: "healthcare-dashboard",
     title: "Patient Healthcare Analytics Dashboard",
+    href: "https://github.com/AlexCojescu/Patient-Healthcare-Analytics-Dashboard-Plotly-Dash-Pandas-Interactive-Billing-Admission-Insights",
     desc: "Interactive medical dashboard processing 55,000+ clinical records with billing insights, admission metrics, and demographic distribution.",
     longDesc:
       "Built a reactive data visualization portal using Plotly Dash to display trends and patient admission metrics across 55,000+ records. Optimized Pandas grouping, filtering, and sorting for real-time performance on complex joins, styled with Dash Bootstrap Components for responsive grid alignment.",
@@ -99,6 +115,7 @@ const projects = [
   {
     id: "f1-model",
     title: "F1 Prediction Model",
+    href: "https://github.com/AlexCojescu/F1-Prediction-Main-Model",
     desc: "ML-driven predictive engine for F1 races, using ensemble learning and timeseries analysis. Monaco GP 2025: within 5% accuracy.",
     longDesc:
       "Combines weather, track history, driver form, and telemetry-derived features. Uses stacked ensembles and calibrated probabilities for win and podium likelihoods.",
@@ -108,6 +125,7 @@ const projects = [
   {
     id: "chatbot",
     title: "Cultural & Language Tutor Chatbot",
+    href: "https://github.com/AlexCojescu/AI-Chatbot",
     desc: "GPT-4.0-powered multilingual chatbot for language learning. NLU, reinforcement learning, and multimodal input; 60% error reduction.",
     longDesc:
       "Focuses on cultural nuance, idioms, and real-world dialogue. Includes adaptive difficulty, spaced repetition–style loops, and evaluation-driven improvements.",
@@ -117,6 +135,7 @@ const projects = [
   {
     id: "mario-rl",
     title: "MarioRL: Deep RL for Automated Gameplay",
+    href: "https://github.com/AlexCojescu/MarioRL",
     desc: "DQN and PPO agents trained to play Super Mario Bros directly from raw pixel data with custom reward shaping and environment wrappers.",
     longDesc:
       "Implements Deep Q-Networks and Proximal Policy Optimization in PyTorch with custom wrapper classes for frame skipping, resizing, and grayscale conversion. Formulated tuned reward functions penalizing deaths and stagnation while rewarding rightward velocity and level progress to maximize training convergence.",
@@ -126,6 +145,7 @@ const projects = [
   {
     id: "esrgan",
     title: "Image Upscaling using ESRGAN",
+    href: "https://github.com/AlexCojescu/ImageUpscale",
     desc: "Super-res GAN for ultra-high-fidelity image restoration. Achieved clear medical imaging results with robust benchmarking.",
     longDesc:
       "Implements ESRGAN variants tuned for sharp edges and minimal artifacts. Benchmarked with PSNR/SSIM and domain-specific metrics on medical imagery.",
@@ -135,6 +155,7 @@ const projects = [
   {
     id: "autoresearch-os",
     title: "Autoresearch-OS-Py: Local LLM Pretraining Loop",
+    href: "https://github.com/AlexCojescu/Autoresearch-OS-Py",
     desc: "Autonomous ML-Ops runner for rapid 5-minute pretraining experiments on a lightweight PyTorch GPT architecture, optimized for local hardware.",
     longDesc:
       "Built an automated research harness for continuous hyperparameter optimization—learning rate schedules, attention heads, and context window size—on transformer architectures. Integrated Apple Silicon (MPS) and CPU execution backends for low-latency training iteration feedback loops on local setups.",
@@ -144,6 +165,7 @@ const projects = [
   {
     id: "deepfake",
     title: "Python Realistic Deepfake",
+    href: "https://github.com/AlexCojescu/DeepFakePythonV1",
     desc: "Advanced deepfake generator with custom GANs and image-to-image translation for authentic, flexible video synthesis.",
     longDesc:
       "Built with custom GAN architectures and fine-grained controls for identity, style, and expression. Includes safety tooling, dataset pipelines, and experiment tracking.",
@@ -153,6 +175,7 @@ const projects = [
   {
     id: "time-series",
     title: "Time Series Optimization Engine",
+    href: "https://github.com/AlexCojescu/time-series-optimization-engine",
     desc: "Custom high-performance time series analytics and forecasting with Python, offering sub-second predictions on market or ops data.",
     longDesc:
       "This engine is optimized for streaming workloads, supports pluggable forecasting models (Prophet, ARIMA, deep nets), and integrates with queues and dashboards. It focuses on latency, observability, and flexible feature engineering.",
@@ -162,6 +185,7 @@ const projects = [
   {
     id: "hermes-md",
     title: "Hermes-MD: AI Coding Agent System Prompts",
+    href: "https://github.com/AlexCojescu/Hermes-MD",
     desc: "Battle-tested prompting specifications, framework-agnostic system files, and reusable automation rules for agentic code generation.",
     longDesc:
       "Created structured instruction templates that prevent agent hallucination, optimize token usage (~700 tokens), and enhance code quality. Formalized workflow patterns adopted across multi-developer setups to streamline interactive agentic code generation with Claude Code, Cursor, and Hermes agent guidelines.",
@@ -171,6 +195,7 @@ const projects = [
   {
     id: "cpp-data-structures",
     title: "C++ Data Structures & Memory Telemetry",
+    href: "https://github.com/AlexCojescu/c-data-structures-and-memory-telemetry",
     desc: "Bare-metal implementations of linked lists, chaining hash tables, and matrix manipulators focused on pointer geometry and cache efficiency.",
     longDesc:
       "Designed a C++ chaining hash table with dynamic bucket allocations, custom hashing functions, and optimal average O(1) searches. Authored a pointer-based C/C++ matrix library performing bracketless multi-pointer matrix multiplication with explicit type-casting to verify little-endian memory layouts.",
@@ -180,6 +205,7 @@ const projects = [
   {
     id: "c-memory-pointers",
     title: "C Pointer Mechanics & Memory Isolation",
+    href: "https://github.com/AlexCojescu/c-memory-management-and-pointers",
     desc: "Deep investigation into C memory architecture—pointer arithmetic, dynamic allocation, reference passing, and debugging under LLDB/GDB.",
     longDesc:
       "Wrote secure C programs avoiding buffer overflows with custom string concatenation and dynamic array partitioners using explicit pointer offset arithmetic. Debugged and resolved memory leaks, wild pointers, and segmentation faults utilizing LLDB, GDB, and Valgrind.",
@@ -189,6 +215,7 @@ const projects = [
   {
     id: "mips-assembly",
     title: "MIPS-32 Assembly & Stack Geometry Suite",
+    href: "https://github.com/AlexCojescu/mips-procedure-calls-and-stack-geometry",
     desc: "Low-level suite demonstrating MIPS-32 stack frame allocation, register preservation across deep recursions, and machine instruction encoding.",
     longDesc:
       "Developed complex recursive algorithms (tree recursion, selection sort) directly in MIPS assembly, manually managing stack frame allocations ($sp), return addresses ($ra), and register states. Translated MIPS instruction sets into machine language binary across R-type, I-type, and J-type templates.",
@@ -262,6 +289,32 @@ const getPreviewItemClass = (
     isPreview && idx >= MOBILE_FADE_START_INDEX + 2 && "max-xl:hidden"
   );
 
+const ProjectMediaLink = ({
+  href,
+  className,
+  children,
+}: {
+  href?: string;
+  className?: string;
+  children: React.ReactNode;
+}) => {
+  if (!href) {
+    return <div className={className}>{children}</div>;
+  }
+
+  return (
+    <a
+      href={href}
+      target="_blank"
+      rel="noopener noreferrer"
+      onClick={(event) => event.stopPropagation()}
+      className={cn("block", className)}
+    >
+      {children}
+    </a>
+  );
+};
+
 export default function ProjectCards({
   limit,
   showLearnMore = false,
@@ -304,26 +357,41 @@ export default function ProjectCards({
               className="flex max-h-[80vh] w-full max-w-xl flex-col items-start gap-4 overflow-hidden rounded-3xl border border-neutral-800/80 bg-gradient-to-b from-neutral-950 via-neutral-900 to-black p-4 sm:p-5 shadow-[0_30px_80px_rgba(0,0,0,0.9)]"
             >
               <div className="flex w-full items-start gap-3 sm:gap-4">
-                <motion.div
-                  layoutId={`project-image-${current.id}`}
-                  className="relative h-16 w-24 sm:h-20 sm:w-28 overflow-hidden rounded-xl border border-neutral-700/70 bg-neutral-900 shrink-0"
+                <ProjectMediaLink
+                  href={current.href}
+                  className={cn(
+                    "shrink-0 rounded-xl",
+                    current.href &&
+                      "cursor-pointer ring-offset-2 ring-offset-neutral-950 transition hover:ring-2 hover:ring-indigo-400/70"
+                  )}
                 >
-                  <Image
-                    src={getImageFor(current)}
-                    alt={current.title}
-                    fill
-                    className="object-cover"
-                    sizes="160px"
-                  />
-                </motion.div>
+                  <motion.div
+                    layoutId={`project-image-${current.id}`}
+                    className="relative h-16 w-24 sm:h-20 sm:w-28 overflow-hidden rounded-xl border border-neutral-700/70 bg-neutral-900"
+                  >
+                    <Image
+                      src={getImageFor(current)}
+                      alt={current.title}
+                      fill
+                      className="object-cover"
+                      sizes="160px"
+                    />
+                  </motion.div>
+                </ProjectMediaLink>
 
                 <div className="flex grow flex-col gap-1">
-                  <motion.h3
-                    layoutId={`project-title-${current.id}`}
-                    className="text-base sm:text-lg font-semibold text-white"
-                  >
-                    {current.title}
-                  </motion.h3>
+                  <ProjectMediaLink href={current.href}>
+                    <motion.h3
+                      layoutId={`project-title-${current.id}`}
+                      className={cn(
+                        "text-base sm:text-lg font-semibold text-white",
+                        current.href &&
+                          "cursor-pointer transition hover:text-indigo-200 hover:underline"
+                      )}
+                    >
+                      {current.title}
+                    </motion.h3>
+                  </ProjectMediaLink>
                   <motion.p
                     layoutId={`project-desc-${current.id}`}
                     className="text-xs sm:text-sm text-neutral-300"
