@@ -42,7 +42,7 @@ const MyWork = () => {
       title: "Digital AI Process Consultant",
       description: "Integrate advanced agentic and generative AI solutions",
       image: "/LogoLargeSpace.png",
-      url: "https://programmatic.it.com/",
+      url: "https://www.programmaticit.com/",
       techIcons: [
         { name: "React", src: "/react.png" },
         { name: "CSS", src: "/css.png" },
