@@ -1,37 +1,68 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Alexandru Cojescu — Portfolio
 
-## Getting Started
+Next.js App Router, React, Tailwind CSS and Motion, deployed on Vercel.
+Canonical URL: https://www.alexandrucojescu.com.
 
-First, run the development server:
+## Development
 
-```bash
+Use the latest Node.js 22 LTS (`nvm use`), then:
+
+```sh
+npm ci
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+```sh
+npm run lint
+npm run typecheck
+npm test
+npm run build
+npm start
+```
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+All portfolio pages, metadata and social images are statically generated. Only
+`POST /api/contact` is dynamic. Builds require no secrets. Tests use fake delivery
+and rate-limit functions and never send email. Local and Preview submissions
+return a service-unavailable message with the existing email contact as fallback.
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## Production contact setup
 
-## Learn More
+Copy the variable names from `.env.example` into **Vercel Production only**.
+Use a sending-only Resend key restricted to the verified sender domain, a verified
+`RESEND_FROM_EMAIL`, and your fixed recipient `YOUR_EMAIL`. Do not put credentials
+in `NEXT_PUBLIC_` variables, repository files, Preview, or GitHub Actions.
 
-To learn more about Next.js, take a look at the following resources:
+In Vercel Firewall, create a rule with condition `@vercel/firewall`, rate-limit ID
+`portfolio-contact`, fixed window **5 requests / 600 seconds**, client-IP key,
+and **429** action. Review the plan's pricing before activation, publish the rule,
+and set `CONTACT_RATE_LIMIT_ID=portfolio-contact`. Do not add filters that exclude
+contact requests. Counters are distributed per region, not globally shared.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+The endpoint fails closed if settings are missing, the rule is missing, or the
+rate-limit service fails. It accepts only same-origin JSON, validates all fields,
+limits streamed request bodies, traps a hidden spam field, and sends plain text
+through Resend with an eight-second timeout. Errors never expose provider data.
+The honeypot and IP rate limit reduce spam; they cannot eliminate distributed abuse.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## Deployment and account security
 
-## Deploy on Vercel
+- Keep Node.js 22 LTS, framework detection, `npm ci`, and the committed lockfile.
+- Add `www.alexandrucojescu.com` as the production domain. Configure the apex domain
+  to redirect permanently to www in Vercel Domains. Vercel handles HTTP-to-HTTPS.
+- Keep framework cache defaults: static pages and hashed assets stay CDN-cacheable;
+  contact responses use `Cache-Control: no-store`. Do not cache API responses globally.
+- Enable Vercel Deployment Protection for previews and verify preview noindex headers.
+- Limit GitHub/Vercel deployment access, require MFA, and review integrations and tokens.
+- Enable GitHub Dependabot alerts/security updates, native secret scanning and push
+  protection. Require Verify and CodeQL checks plus review before merging to main.
+- Workflows use pinned action commits, minimal token permissions, no deployment
+  credentials, and no `pull_request_target`. Gitleaks scans secrets in CI (free for
+  this public repository); review licensing if moving it to a private organization.
+- Check sender SPF/DKIM/DMARC in the email provider/domain account before delivery testing.
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+CSP follows Next.js's static-compatible guidance: same-origin resources, no frames,
+objects, external scripts or production eval. Inline framework scripts and Motion
+styles remain allowed. Per-request nonces would disable static page caching; this
+tradeoff is intentional. HSTS is one year, without subdomain/preload commitments.
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
-# Portfolio
+See [the hardening report](docs/HARDENING.md) for measured results and remaining checks.
