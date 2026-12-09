@@ -1,7 +1,7 @@
 "use client";
 
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent, CardDescription, CardHeader } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -16,7 +16,6 @@ import {
 } from "@/components/ui/form";
 import { z } from "zod";
 import { formSchema } from "@/lib/schemas";
-import { send } from "@/lib/email";
 import { useState, useTransition } from "react";
 
 const inputClassName =
@@ -25,6 +24,7 @@ const inputClassName =
 const labelClassName = "text-sm font-medium text-zinc-300";
 
 export default function ContactForm() {
+  const [website, setWebsite] = useState("");
   const [isPending, startTransition] = useTransition();
   const [submissionStatus, setSubmissionStatus] = useState<{
     success: boolean;
@@ -45,17 +45,29 @@ export default function ContactForm() {
     setSubmissionStatus(null);
     startTransition(async () => {
       try {
-        await send(values);
+        const response = await fetch("/api/contact", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ ...values, website }),
+        });
+        const result = await response.json().catch(() => null);
+        if (!response.ok) {
+          throw new Error(
+            (result && typeof result.error === "string" && result.error) ||
+              (response.status === 429
+                ? "Too many requests. Please try again in 10 minutes."
+                : "Unable to send your message.")
+          );
+        }
         setSubmissionStatus({
           success: true,
           message: "Your message has been sent successfully!",
         });
         form.reset();
       } catch (error) {
-        console.error("Error submitting form:", error);
         setSubmissionStatus({
           success: false,
-          message: "Failed to send message. Please try again later.",
+          message: error instanceof Error ? error.message : "Failed to send message. Please try again later.",
         });
       }
     });
@@ -65,9 +77,9 @@ export default function ContactForm() {
     <section className="w-full bg-black px-4 py-12 sm:px-6 sm:py-20 md:py-24">
       <Card className="mx-auto w-full max-w-3xl border-zinc-800/80 bg-black shadow-none">
         <CardHeader className="px-0 pb-6 pt-0 text-center sm:px-2">
-          <CardTitle className="text-3xl font-bold text-white sm:text-4xl">
+          <h1 className="text-3xl font-bold text-white sm:text-4xl">
             Get in touch!
-          </CardTitle>
+          </h1>
           <CardDescription className="mx-auto mt-2 max-w-md text-sm leading-relaxed text-zinc-400 sm:text-base">
             Fill out the form below and i&apos;ll get back to you as soon as possible.
           </CardDescription>
@@ -80,6 +92,11 @@ export default function ContactForm() {
               className="space-y-5 sm:space-y-6"
               noValidate
             >
+              <div hidden aria-hidden="true">
+                <label htmlFor="contact-website">Website</label>
+                <input id="contact-website" name="website" value={website}
+                  onChange={(event) => setWebsite(event.target.value)} tabIndex={-1} autoComplete="off" />
+              </div>
               <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 sm:gap-6">
                 <FormField
                   control={form.control}
@@ -91,6 +108,7 @@ export default function ContactForm() {
                         <Input
                           placeholder="Your first name"
                           autoComplete="given-name"
+                          maxLength={50}
                           disabled={isPending}
                           className={inputClassName}
                           {...field}
@@ -110,6 +128,7 @@ export default function ContactForm() {
                         <Input
                           placeholder="Your last name"
                           autoComplete="family-name"
+                          maxLength={50}
                           disabled={isPending}
                           className={inputClassName}
                           {...field}
@@ -131,6 +150,7 @@ export default function ContactForm() {
                       <Input
                         placeholder="your.email@example.com"
                         type="email"
+                        maxLength={254}
                         inputMode="email"
                         autoComplete="email"
                         disabled={isPending}
@@ -152,6 +172,7 @@ export default function ContactForm() {
                     <FormControl>
                       <Textarea
                         placeholder="Type your message here..."
+                        maxLength={5000}
                         autoComplete="off"
                         disabled={isPending}
                         className={`${inputClassName} min-h-[160px] resize-y sm:min-h-[180px]`}
