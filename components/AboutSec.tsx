@@ -30,16 +30,16 @@ const AboutSec = () => {
   return (
     <section className="bg-black py-16 md:py-24">
       <div className="mx-auto max-w-3xl px-6 md:px-10">
-        <h1 className="mb-12 text-3xl font-bold text-white md:mb-16 md:text-4xl">
+        <h2 className="mb-12 text-3xl font-bold text-white md:mb-16 md:text-4xl">
           About Me
-        </h1>
+        </h2>
 
         <div className="space-y-14 md:space-y-20">
           {sections.map((section) => (
             <article key={section.title}>
-              <h2 className="mb-6 text-2xl font-semibold leading-tight text-white md:text-3xl">
+              <h3 className="mb-6 text-2xl font-semibold leading-tight text-white md:text-3xl">
                 {section.title}
-              </h2>
+              </h3>
               <div className="space-y-4">
                 {section.paragraphs.map((paragraph, index) => (
                   <p

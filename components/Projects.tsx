@@ -1,7 +1,8 @@
 "use client";
 
 import React, { useEffect, useRef, useState } from "react";
-import { motion, AnimatePresence } from "motion/react";
+import { AnimatePresence } from "motion/react";
+import * as motion from "motion/react-m";
 import { FaGithub } from "react-icons/fa";
 import { PiCopyBold } from "react-icons/pi";
 import {
@@ -30,6 +31,7 @@ const MOBILE_FADE_START_INDEX = 4;
 type ProjectCardsProps = {
   limit?: number;
   showLearnMore?: boolean;
+  headingLevel?: 1 | 2;
 };
 
 type Project = {
@@ -245,23 +247,6 @@ const projectImages = [
   "/mips-assembly.png",
 ];
 
-const useOutsideClick = (callback: () => void) => {
-  const ref = useRef<HTMLDivElement | null>(null);
-
-  useEffect(() => {
-    const handleClick = (event: MouseEvent) => {
-      if (ref.current && !ref.current.contains(event.target as Node)) {
-        callback();
-      }
-    };
-
-    document.addEventListener("mousedown", handleClick);
-    return () => document.removeEventListener("mousedown", handleClick);
-  }, [callback]);
-
-  return ref;
-};
-
 const getPreviewFadeClass = (
   idx: number,
   showLearnMore: boolean,
@@ -318,6 +303,7 @@ const ProjectMediaLink = ({
 export default function ProjectCards({
   limit,
   showLearnMore = false,
+  headingLevel = 2,
 }: ProjectCardsProps) {
   const visibleProjects = limit ? projects.slice(0, limit) : projects;
   const isPreview = showLearnMore && limit === PREVIEW_LIMIT;
@@ -325,7 +311,22 @@ export default function ProjectCards({
     null
   );
 
-  const ref = useOutsideClick(() => setCurrent(null));
+  const dialog = useRef<HTMLDialogElement>(null);
+  const Heading = headingLevel === 1 ? "h1" : "h2";
+  const CardHeading = headingLevel === 1 ? motion.h2 : motion.h3;
+  useEffect(() => {
+    if (!current || !dialog.current) return;
+    const element = dialog.current;
+    const trigger = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    const overflow = document.body.style.overflow;
+    element.showModal();
+    document.body.style.overflow = "hidden";
+    return () => {
+      element.close();
+      document.body.style.overflow = overflow;
+      trigger?.focus();
+    };
+  }, [current]);
 
   const getImageFor = (p: (typeof projects)[number]) => {
     const idx = projects.findIndex((x) => x.id === p.id);
@@ -334,25 +335,14 @@ export default function ProjectCards({
 
   return (
     <section className="relative min-h-screen bg-black py-16 px-4 sm:px-6 md:px-10 lg:px-16">
-      {/* Blur overlay */}
-      <AnimatePresence>
-        {current ? (
-          <motion.div
-            key="overlay"
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            className="pointer-events-none fixed inset-0 z-30 bg-black/45 backdrop-blur-xl"
-          />
-        ) : null}
-      </AnimatePresence>
-
       {/* Expanded card */}
       <AnimatePresence>
         {current ? (
-          <div className="fixed inset-0 z-40 flex items-center justify-center px-4">
+          <dialog ref={dialog} aria-labelledby="project-dialog-title"
+            onCancel={(event) => { event.preventDefault(); setCurrent(null); }}
+            onClick={(event) => { if (event.target === event.currentTarget) setCurrent(null); }}
+            className="project-dialog fixed inset-0 m-0 h-full max-h-none w-full max-w-none items-center justify-center bg-transparent p-4 open:flex">
             <motion.div
-              ref={ref}
               layoutId={`project-card-${current.id}`}
               className="flex max-h-[80vh] w-full max-w-xl flex-col items-start gap-4 overflow-hidden rounded-3xl border border-neutral-800/80 bg-gradient-to-b from-neutral-950 via-neutral-900 to-black p-4 sm:p-5 shadow-[0_30px_80px_rgba(0,0,0,0.9)]"
             >
@@ -381,7 +371,8 @@ export default function ProjectCards({
 
                 <div className="flex grow flex-col gap-1">
                   <ProjectMediaLink href={current.href}>
-                    <motion.h3
+                    <motion.h2
+                      id="project-dialog-title"
                       layoutId={`project-title-${current.id}`}
                       className={cn(
                         "text-base sm:text-lg font-semibold text-white",
@@ -390,7 +381,7 @@ export default function ProjectCards({
                       )}
                     >
                       {current.title}
-                    </motion.h3>
+                    </motion.h2>
                   </ProjectMediaLink>
                   <motion.p
                     layoutId={`project-desc-${current.id}`}
@@ -400,15 +391,16 @@ export default function ProjectCards({
                   </motion.p>
                   <motion.div
                     layoutId={`project-meta-${current.id}`}
-                    className="text-[11px] sm:text-xs text-neutral-500"
+                    className="text-[11px] sm:text-xs text-neutral-400"
                   >
                     {current.metadata}
                   </motion.div>
                 </div>
 
                 <button
+                  type="button"
                   onClick={() => setCurrent(null)}
-                  className="ml-1 rounded-full bg-neutral-900/70 px-2 py-1 text-[11px] font-medium text-neutral-300 hover:bg-neutral-800"
+                  className="ml-1 min-h-11 min-w-11 rounded-full bg-neutral-900/70 px-2 py-1 text-[11px] font-medium text-neutral-300 hover:bg-neutral-800"
                 >
                   Close
                 </button>
@@ -437,12 +429,12 @@ export default function ProjectCards({
                     </div>
                   ))}
                 </div>
-                <span className="text-[10px] sm:text-xs text-neutral-500">
+                <span className="text-[10px] sm:text-xs text-neutral-400">
                   Tap outside to close
                 </span>
               </div>
             </motion.div>
-          </div>
+          </dialog>
         ) : null}
       </AnimatePresence>
 
@@ -450,15 +442,15 @@ export default function ProjectCards({
       <div className="mx-auto max-w-6xl">
       <header className="mb-8 flex flex-col gap-3 md:mb-10 md:flex-row md:items-end md:justify-between">
       <div>
-        <h2 className="text-2xl font-semibold tracking-tight text-white sm:text-3xl md:text-4xl">
+        <Heading className="text-2xl font-semibold tracking-tight text-white sm:text-3xl md:text-4xl">
           Projects
-        </h2>
+        </Heading>
         <p className="mt-2 max-w-xl text-xs text-neutral-400 sm:text-sm md:text-base">
           Systems, models, and tools built across AI, data, and automation.
         </p>
       </div>
 
-      <p className="mt-1 text-[10px] sm:text-xs uppercase tracking-[0.18em] text-neutral-500 md:mt-0 text-right">
+      <p className="mt-1 text-[10px] sm:text-xs uppercase tracking-[0.18em] text-neutral-400 md:mt-0 text-right">
         2019 &ndash; 2026
       </p>
     </header>
@@ -488,12 +480,15 @@ export default function ProjectCards({
                 <div
                   key={proj.id}
                   className={getPreviewItemClass(idx, fadeClass, isPreview)}
+                  inert={isPreview && idx >= FADE_START_INDEX}
                 >
                 <motion.article
                   layoutId={`project-card-${proj.id}`}
-                  onClick={() => setCurrent(proj)}
                   className="relative flex h-full cursor-pointer flex-col overflow-hidden rounded-2xl border border-neutral-800/80 bg-gradient-to-b from-neutral-900/80 via-neutral-900/60 to-black/80 p-3 shadow-[0_0_30px_rgba(0,0,0,0.8)] sm:rounded-3xl sm:p-4"
                 >
+                  <button type="button" onClick={() => setCurrent(proj)}
+                    aria-label={`View details: ${proj.title}`} aria-haspopup="dialog"
+                    className={cn("absolute inset-0 z-10 rounded-2xl focus-visible:outline-offset-[-4px]", isPreview && idx >= MOBILE_FADE_START_INDEX && "max-xl:hidden")} />
                   <div className="pointer-events-none absolute inset-x-6 top-0 h-20 translate-y-[-40%] rounded-full bg-gradient-to-b from-indigo-500/40 via-purple-500/10 to-transparent opacity-0 blur-3xl sm:inset-x-10 sm:h-24" />
 
                   <motion.div
@@ -506,18 +501,19 @@ export default function ProjectCards({
                       fill
                       className="object-cover"
                       sizes="(max-width: 1280px) 50vw, 400px"
-                      priority={idx < 4}
+                      preload={!isPreview && idx < 2}
+                      fetchPriority={!isPreview && idx === 0 ? "high" : undefined}
                     />
                     <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/60 via-black/10 to-transparent opacity-70 mix-blend-multiply" />
                   </motion.div>
 
                   <div className="flex flex-1 flex-col">
-                    <motion.h3
+                    <CardHeading
                       layoutId={`project-title-${proj.id}`}
                       className="mb-1 line-clamp-2 text-[13px] font-semibold leading-snug text-white sm:text-base md:text-lg"
                     >
                       {proj.title}
-                    </motion.h3>
+                    </CardHeading>
                     <motion.p
                       layoutId={`project-desc-${proj.id}`}
                       className="mb-2 line-clamp-3 text-[10px] leading-relaxed text-neutral-300 sm:mb-3 sm:line-clamp-none sm:text-xs md:text-sm"
@@ -531,17 +527,16 @@ export default function ProjectCards({
                         className="flex gap-1.5 sm:gap-2"
                       >
                         {proj.icons.map(({ Icon, label }) => (
-                          <button
+                          <span
                             key={label}
-                            type="button"
                             title={label}
                             className="flex h-7 w-7 items-center justify-center rounded-full bg-neutral-900/60 text-neutral-300 ring-1 ring-neutral-700/60 sm:h-8 sm:w-8"
                           >
                             <Icon className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
-                          </button>
+                          </span>
                         ))}
                       </motion.div>
-                      <span className="hidden text-[10px] text-neutral-500 sm:inline sm:text-xs">
+                      <span className="hidden text-[10px] text-neutral-400 sm:inline sm:text-xs">
                         Tap for details
                       </span>
                     </div>
@@ -563,7 +558,7 @@ export default function ProjectCards({
                   href="/projects"
                   className="text-xl font-semibold tracking-wide text-white transition hover:text-indigo-200 sm:text-2xl md:text-3xl xl:text-4xl"
                 >
-                  Learn More
+                  View All Projects
                 </Link>
               </div>
             </>

@@ -1,6 +1,5 @@
-"use client";
 
-import React, { useEffect, useState } from "react";
+import React from "react";
 
 type ExperienceEntry = {
   company: string;
@@ -33,7 +32,7 @@ const experiences: ExperienceEntry[] = [
     period: "2024 – Present",
     description:
       "Built a fully custom full-stack e-commerce platform (Next.js/Node.js/PostgreSQL) instead of relying on Shopify or templates. Implemented a proprietary inventory management system, secure JWT-based auth, and an integrated RAG-powered styling assistant that queries vector embeddings of the catalog to deliver context-aware outfit recommendations and upsells.",
-    link: { href: "https://vetteclothing.com", label: "Visit VetteClothing" },
+    link: { href: "https://www.vetteclothing.com/", label: "Visit VetteClothing" },
   },
   {
     company: "TechLiberate",
@@ -49,7 +48,7 @@ const experiences: ExperienceEntry[] = [
     period: "May 2023 – Present",
     description:
       "Explore deep learning, agents, and MLOps through self-directed projects and open source contributions. Work on systems ranging from time series forecasting and retrieval-augmented generation to computer vision, documenting experiments publicly on GitHub to build a transparent track record.",
-    link: { href: "https://github.com/alexcojescu", label: "github.com/alexcojescu" },
+    link: { href: "https://github.com/AlexCojescu", label: "github.com/AlexCojescu" },
   },
 ];
 
@@ -80,10 +79,10 @@ function TimelineItem({
       </div>
 
       <div className={`min-w-0 flex-1 ${showConnector ? "pb-12" : ""}`}>
-        <h2 className="text-lg font-bold leading-7 text-teal-400">
+        <h3 className="text-lg font-bold leading-7 text-teal-400">
           {entry.company}
-        </h2>
-        <h3 className="text-xl font-bold text-white">{entry.role}</h3>
+        </h3>
+        <h4 className="text-xl font-bold text-white">{entry.role}</h4>
         <p className="text-sm text-zinc-400">{entry.period}</p>
         <p className="mt-2 text-zinc-300">
           {entry.description}{" "}
@@ -91,7 +90,7 @@ function TimelineItem({
             href={entry.link.href}
             target="_blank"
             rel="noopener noreferrer"
-            className="text-sky-400 hover:underline"
+            className="text-sky-400 underline underline-offset-2"
           >
             {entry.link.label}
           </a>
@@ -102,11 +101,7 @@ function TimelineItem({
 }
 
 const Experience = () => {
-  const [isLoaded, setIsLoaded] = useState(false);
 
-  useEffect(() => {
-    setIsLoaded(true);
-  }, []);
 
   return (
     <section className="bg-black py-20 px-6">
@@ -114,10 +109,8 @@ const Experience = () => {
         <h2 className="text-4xl font-bold text-white relative inline-block">
           Skills & Experience
           <span
-            className={`absolute left-0 bottom-0 h-1 bg-white -mb-2 transition-all ease-in-out ${
-              isLoaded ? "w-full" : "w-0"
-            }`}
-            style={{ transitionDuration: "2000ms" }}
+            className="heading-underline absolute left-0 bottom-0 h-1 bg-white -mb-2"
+            style={{ animationDuration: "2000ms" }}
           />
         </h2>
       </div>

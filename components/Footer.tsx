@@ -34,7 +34,7 @@ type FooterColumnProps = {
 const FooterColumn = ({ title, children }: FooterColumnProps) => {
   return (
     <div className="flex flex-col gap-4">
-      <h4 className="text-lg font-semibold">{title}</h4>
+      <h2 className="text-lg font-semibold">{title}</h2>
       <div className="flex flex-col gap-2 text-gray-300">{children}</div>
     </div>
   );
