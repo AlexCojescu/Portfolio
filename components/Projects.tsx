@@ -1,8 +1,7 @@
 "use client";
 
 import React, { useEffect, useRef, useState } from "react";
-import { AnimatePresence } from "motion/react";
-import * as motion from "motion/react-m";
+import { motion, AnimatePresence } from "motion/react";
 import { FaGithub } from "react-icons/fa";
 import { PiCopyBold } from "react-icons/pi";
 import {
@@ -300,6 +299,23 @@ const ProjectMediaLink = ({
   );
 };
 
+const useOutsideClick = (callback: () => void) => {
+  const ref = useRef<HTMLDivElement | null>(null);
+
+  useEffect(() => {
+    const handleClick = (event: MouseEvent) => {
+      if (ref.current && !ref.current.contains(event.target as Node)) {
+        callback();
+      }
+    };
+
+    document.addEventListener("mousedown", handleClick);
+    return () => document.removeEventListener("mousedown", handleClick);
+  }, [callback]);
+
+  return ref;
+};
+
 export default function ProjectCards({
   limit,
   showLearnMore = false,
@@ -311,21 +327,17 @@ export default function ProjectCards({
     null
   );
 
-  const dialog = useRef<HTMLDialogElement>(null);
+  const ref = useOutsideClick(() => setCurrent(null));
   const Heading = headingLevel === 1 ? "h1" : "h2";
   const CardHeading = headingLevel === 1 ? motion.h2 : motion.h3;
+
   useEffect(() => {
-    if (!current || !dialog.current) return;
-    const element = dialog.current;
-    const trigger = document.activeElement instanceof HTMLElement ? document.activeElement : null;
-    const overflow = document.body.style.overflow;
-    element.showModal();
-    document.body.style.overflow = "hidden";
-    return () => {
-      element.close();
-      document.body.style.overflow = overflow;
-      trigger?.focus();
+    if (!current) return;
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setCurrent(null);
     };
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
   }, [current]);
 
   const getImageFor = (p: (typeof projects)[number]) => {
@@ -335,14 +347,28 @@ export default function ProjectCards({
 
   return (
     <section className="relative min-h-screen bg-black py-16 px-4 sm:px-6 md:px-10 lg:px-16">
+      {/* Blur overlay */}
+      <AnimatePresence>
+        {current ? (
+          <motion.div
+            key="overlay"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            className="pointer-events-none fixed inset-0 z-30 bg-black/45 backdrop-blur-xl"
+          />
+        ) : null}
+      </AnimatePresence>
+
       {/* Expanded card */}
       <AnimatePresence>
         {current ? (
-          <dialog ref={dialog} aria-labelledby="project-dialog-title"
-            onCancel={(event) => { event.preventDefault(); setCurrent(null); }}
-            onClick={(event) => { if (event.target === event.currentTarget) setCurrent(null); }}
-            className="project-dialog fixed inset-0 m-0 h-full max-h-none w-full max-w-none items-center justify-center bg-transparent p-4 open:flex">
+          <div className="fixed inset-0 z-40 flex items-center justify-center px-4">
             <motion.div
+              ref={ref}
+              role="dialog"
+              aria-modal="true"
+              aria-labelledby="project-dialog-title"
               layoutId={`project-card-${current.id}`}
               className="flex max-h-[80vh] w-full max-w-xl flex-col items-start gap-4 overflow-hidden rounded-3xl border border-neutral-800/80 bg-gradient-to-b from-neutral-950 via-neutral-900 to-black p-4 sm:p-5 shadow-[0_30px_80px_rgba(0,0,0,0.9)]"
             >
@@ -400,7 +426,7 @@ export default function ProjectCards({
                 <button
                   type="button"
                   onClick={() => setCurrent(null)}
-                  className="ml-1 min-h-11 min-w-11 rounded-full bg-neutral-900/70 px-2 py-1 text-[11px] font-medium text-neutral-300 hover:bg-neutral-800"
+                  className="ml-1 rounded-full bg-neutral-900/70 px-2 py-1 text-[11px] font-medium text-neutral-300 hover:bg-neutral-800"
                 >
                   Close
                 </button>
@@ -434,7 +460,7 @@ export default function ProjectCards({
                 </span>
               </div>
             </motion.div>
-          </dialog>
+          </div>
         ) : null}
       </AnimatePresence>
 
@@ -484,11 +510,9 @@ export default function ProjectCards({
                 >
                 <motion.article
                   layoutId={`project-card-${proj.id}`}
+                  onClick={() => setCurrent(proj)}
                   className="relative flex h-full cursor-pointer flex-col overflow-hidden rounded-2xl border border-neutral-800/80 bg-gradient-to-b from-neutral-900/80 via-neutral-900/60 to-black/80 p-3 shadow-[0_0_30px_rgba(0,0,0,0.8)] sm:rounded-3xl sm:p-4"
                 >
-                  <button type="button" onClick={() => setCurrent(proj)}
-                    aria-label={`View details: ${proj.title}`} aria-haspopup="dialog"
-                    className={cn("absolute inset-0 z-10 rounded-2xl focus-visible:outline-offset-[-4px]", isPreview && idx >= MOBILE_FADE_START_INDEX && "max-xl:hidden")} />
                   <div className="pointer-events-none absolute inset-x-6 top-0 h-20 translate-y-[-40%] rounded-full bg-gradient-to-b from-indigo-500/40 via-purple-500/10 to-transparent opacity-0 blur-3xl sm:inset-x-10 sm:h-24" />
 
                   <motion.div

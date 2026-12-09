@@ -53,6 +53,9 @@ body {
     rgba(255, 255, 255, 0.1)
   );
   background-size: 200% 200%;
+  animation: shine-border 3s linear infinite;
+
+  /* base soft glow */
   box-shadow:
     0 0 25px 8px rgba(255, 255, 255, 0.18),
     0 0 60px 18px rgba(255, 255, 255, 0.08);
@@ -156,6 +159,3 @@ body {
   .marquee-viewport { overflow-x: auto; }
   .marquee-copy { display: none; }
 }
-
-[data-motion-paused="true"] .marquee-track { animation-play-state: paused; }
-.project-dialog::backdrop { background: rgb(0 0 0 / 0.45); backdrop-filter: blur(24px); }

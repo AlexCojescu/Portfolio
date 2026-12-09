@@ -1,10 +1,20 @@
 'use client';
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect } from 'react';
 import Image from 'next/image';
 
 const Hero = () => {
   const [dropdownOpen, setDropdownOpen] = useState(false);
-  const socialButton = useRef<HTMLButtonElement>(null);
+  const [isMobile, setIsMobile] = useState(false);
+
+  useEffect(() => {
+    const handleResize = () => {
+      setIsMobile(window.innerWidth < 768);
+    };
+
+    handleResize();
+    window.addEventListener('resize', handleResize);
+    return () => window.removeEventListener('resize', handleResize);
+  }, []);
 
   // Close dropdown when clicking outside
   useEffect(() => {
@@ -21,24 +31,20 @@ const Hero = () => {
 
   return (
     <section className="bg-black py-8 md:py-16 px-4 md:px-6">
-      <div className="scale-100 md:scale-110 transform origin-top">
-        <div className="mx-2 md:mx-0">
+      <div className={`${isMobile ? 'scale-100' : 'scale-110'} transform origin-top`}>
+        <div className={isMobile ? 'mx-2' : ''}>
           <div className="relative w-full max-w-3xl mx-auto">
             {/* Shiny + glowing border wrapper */}
             <div className="shine-border rounded-2xl">
               {/* Inner card */}
               <div className="shine-border-inner bg-black border border-zinc-800 rounded-2xl p-4 md:p-6 relative">
                 {/* Social Icons / Dropdown */}
-                <div className="absolute top-4 right-4 md:top-3 md:right-6">
-                    <div className="relative dropdown-container md:hidden" onKeyDown={(event) => {
-                      if (event.key === "Escape") { setDropdownOpen(false); socialButton.current?.focus(); }
-                    }}>
+                <div className={`absolute ${isMobile ? 'top-4 right-4' : 'top-3 right-6'}`}>
+                  {isMobile ? (
+                    <div className="relative dropdown-container">
                       {/* Dropdown Toggle Button */}
                       <button
                         type="button"
-                        ref={socialButton}
-                        aria-expanded={dropdownOpen}
-                        aria-controls="social-links"
                         onClick={() => setDropdownOpen(!dropdownOpen)}
                         className="px-3 py-2 bg-zinc-800 rounded-lg text-white hover:bg-zinc-700 transition-all touch-manipulation"
                         aria-label="Social media links"
@@ -50,9 +56,6 @@ const Hero = () => {
 
                       {/* Dropdown Content */}
                       <div
-                        id="social-links"
-                        inert={!dropdownOpen}
-                        aria-hidden={!dropdownOpen}
                         className={`absolute right-0 mt-2 flex flex-col gap-2 bg-zinc-800 p-2 rounded-lg shadow-lg z-50 transform transition-all duration-300 ease-in-out ${
                           dropdownOpen ? 'max-h-60 opacity-100 scale-100' : 'max-h-0 opacity-0 scale-95'
                         } overflow-hidden origin-top-right`}
@@ -87,7 +90,8 @@ const Hero = () => {
                         </a>
                       </div>
                     </div>
-                    <div className="hidden md:flex gap-3">
+                  ) : (
+                    <div className="flex gap-3">
                       <a
                         href="https://github.com/AlexCojescu"
                         className="p-2 bg-zinc-800 rounded-lg text-white hover:bg-zinc-700 transition-all"
@@ -117,6 +121,7 @@ const Hero = () => {
                         </div>
                       </a>
                     </div>
+                  )}
                 </div>
 
                 {/* Content */}
