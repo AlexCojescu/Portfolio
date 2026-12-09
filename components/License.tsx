@@ -1,27 +1,15 @@
-"use client";
-
-import React, { useEffect, useState } from 'react';
+import React from 'react';
 import Image from 'next/image';
-
-const License = () => {
-  const [isLoaded, setIsLoaded] = useState(false);
-
-  useEffect(() => {
-    const timer = setTimeout(() => setIsLoaded(true), 100);
-    return () => clearTimeout(timer);
-  }, []);
 
   const SectionTitle = ({ title }: { title: string }) => (
     <div className="text-center mb-10 md:mb-14">
-      <h1 className="text-3xl sm:text-4xl md:text-5xl font-bold relative inline-block">
+      <h2 className="text-3xl sm:text-4xl md:text-5xl font-bold relative inline-block">
         {title}
         <span
-          className={`absolute left-0 bottom-0 h-1 bg-white -mb-1 md:-mb-2 transition-all ease-in-out ${
-            isLoaded ? 'w-full' : 'w-0'
-          }`}
-          style={{ transitionDuration: '2000ms' }}
+          className="heading-underline absolute left-0 bottom-0 h-1 bg-white -mb-1 md:-mb-2"
+          style={{ animationDuration: '2000ms', animationDelay: '100ms' }}
         ></span>
-      </h1>
+      </h2>
     </div>
   );
 
@@ -43,30 +31,34 @@ const License = () => {
     issued: string;
     linkText: string;
     linkUrl: string;
-  }) => (
-    <div className="flex flex-row flex-wrap items-start gap-4 sm:gap-6 md:gap-8 text-left">
-      <div className="w-20 h-20 md:w-24 md:h-24 relative flex-shrink-0">
-        <Image src={imgSrc} alt={imgAlt} fill className="object-cover rounded-none" />
+  }) => {
+    const isExternal = /^https?:/i.test(linkUrl);
+    return (
+      <div className="flex flex-row flex-wrap items-start gap-4 sm:gap-6 md:gap-8 text-left">
+        <div className="w-20 h-20 md:w-24 md:h-24 relative flex-shrink-0">
+          <Image src={imgSrc} alt={imgAlt} fill sizes="(min-width: 768px) 96px, 80px" className="object-cover rounded-none" />
+        </div>
+        <div className="flex-1 min-w-[200px]">
+          <h3 className="text-lg sm:text-xl md:text-2xl font-bold">{title}</h3>
+          {subtitle && <p className="text-base sm:text-lg md:text-xl">{subtitle}</p>}
+          <p className="text-sm sm:text-base md:text-lg">{org}</p>
+          <p className="text-xs sm:text-sm md:text-base text-gray-400">
+            Issued {issued} •{' '}
+            <a
+              href={linkUrl}
+              target={isExternal ? "_blank" : undefined}
+              rel={isExternal ? "noopener noreferrer" : undefined}
+              className="text-blue-400 underline hover:text-blue-300 transition-colors"
+            >
+              {linkText}
+            </a>
+          </p>
+        </div>
       </div>
-      <div className="flex-1 min-w-[200px]">
-        <p className="text-lg sm:text-xl md:text-2xl font-bold">{title}</p>
-        {subtitle && <p className="text-base sm:text-lg md:text-xl">{subtitle}</p>}
-        <p className="text-sm sm:text-base md:text-lg">{org}</p>
-        <p className="text-xs sm:text-sm md:text-base text-gray-400">
-          Issued {issued} •{' '}
-          <a
-            href={linkUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="text-blue-500 hover:text-blue-400 transition-colors"
-          >
-            {linkText}
-          </a>
-        </p>
-      </div>
-    </div>
-  );
+    );
+  };
 
+const License = () => {
   return (
     <div className="min-h-screen bg-black text-white py-12 md:py-20 px-4 sm:px-6 lg:px-8 sm:pl-6 pl-10">
 
