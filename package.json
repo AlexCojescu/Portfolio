@@ -12,7 +12,7 @@
     "check:secrets": "node scripts/check-server-secrets.mjs",
     "test:e2e": "playwright test",
     "audit:prelaunch": "node scripts/prelaunch-audit.mjs",
-    "audit:lighthouse": "lhci autorun",
+    "audit:lighthouse": "npx --yes @lhci/cli@latest autorun",
     "verify:deploy": "node scripts/verify-webhook-deploy.mjs",
     "prelaunch": "npm run typecheck && npm run lint && npm run test && npm run build && npm run check:secrets && npm run audit:prelaunch"
   },
@@ -32,7 +32,7 @@
     "react-dom": "19.3.1",
     "react-hook-form": "^7.57.0",
     "react-icons": "^5.5.0",
-    "resend": "^4.5.2",
+    "resend": "^6.51.0",
     "server-only": "^0.0.1",
     "tailwind-merge": "^3.4.0",
     "tailwindcss-animate": "^1.0.7",
@@ -40,10 +40,9 @@
   },
   "devDependencies": {
     "@axe-core/playwright": "^4.14.1",
-    "@lhci/cli": "^0.15.1",
     "@playwright/test": "^1.66.1",
     "@tailwindcss/line-clamp": "^0.4.4",
-    "@types/node": "^20",
+    "@types/node": "^22",
     "@types/react": "19.3.0",
     "@types/react-dom": "19.3.0",
     "eslint": "^9.39.2",
@@ -60,6 +59,9 @@
     "postcss": "^8.5.31",
     "source-map-js": "1.2.2",
     "yaml": "2.9.1",
-    "postcss-selector-parser": "7.1.7"
+    "postcss-selector-parser": "^7.2.1",
+    "cross-spawn": "^7.1.2",
+    "semver": "^7.8.6",
+    "domutils": "^4.1.2"
   }
 }
