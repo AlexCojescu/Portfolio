@@ -1,0 +1,53 @@
+name: Pre-Launch Quality & Security CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      NEXT_PUBLIC_SITE_URL: https://www.alexandrucojescu.com
+      VERCEL_ENV: production
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Typecheck
+        run: npm run typecheck
+
+      - name: Lint
+        run: npm run lint
+
+      - name: Unit tests
+        run: npm run test
+
+      - name: Production build
+        run: npm run build
+
+      - name: Verify server-only secret boundaries
+        run: npm run check:secrets
+
+      - name: Pre-launch SEO, 404, noindex & broken link audit
+        run: npm run audit:prelaunch
+
+      - name: Install Playwright Chromium
+        run: npx playwright install --with-deps chromium
+
+      - name: Run Playwright accessibility & UX tests
+        run: npm run test:e2e
+
+      - name: Run Lighthouse speed & quality budget audit
+        run: npx lhci autorun --upload.target=filesystem --upload.outputDir=.lighthouseci

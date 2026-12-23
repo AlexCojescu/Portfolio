@@ -1,53 +1,70 @@
-"use client";
+import React from "react";
+import Image from "next/image";
+import { Marquee } from "@/components/magicui/marquee";
 
-import React, { useEffect, useState } from 'react';
-import Image from 'next/image'; // Import Image component from next/image
-import { Marquee } from '@/components/magicui/marquee'; // Ensure the path is correct
+const FIRST_ROW = [
+  { src: "/python.png", label: "Python" },
+  { src: "/nodejs.png", label: "Node.js" },
+  { src: "/js.png", label: "JavaScript" },
+  { src: "/java.png", label: "Java" },
+  { src: "/tailwind.png", label: "Tailwind" },
+  { src: "/R.png", label: "R" },
+];
+
+const SECOND_ROW = [
+  { src: "/typescript.png", label: "TypeScript" },
+  { src: "/react.png", label: "React" },
+  { src: "/html.png", label: "HTML" },
+  { src: "/css.png", label: "CSS" },
+  { src: "/c++.png", label: "C++" },
+  { src: "/Julia.png", label: "Julia" },
+  { src: "/langchain.png", label: "LangChain" },
+];
 
 const MarqueeSec = () => {
-  const [isLoaded, setIsLoaded] = useState(false);
-
-  useEffect(() => {
-    setIsLoaded(true);
-  }, []);
-
   return (
-    <section className="bg-black py-20">
-      <div className="max-w-4xl mx-auto px-6">
-        {/* MODIFIED: Changed mb-6 to mb-12 to add more space below the heading */}
-        <div className="flex justify-center mb-12">
-          <h2 className="text-4xl font-bold text-white relative inline-block">
+    <section
+      aria-labelledby="technologies-heading"
+      className="bg-black py-16 md:py-20"
+    >
+      <div className="mx-auto max-w-4xl px-4 sm:px-6">
+        <div className="mb-10 flex justify-center md:mb-12">
+          <h2
+            id="technologies-heading"
+            className="relative inline-block pb-3 text-3xl font-bold text-white sm:text-4xl"
+          >
             What I Work With
-            {/* Underline with original 1-second duration from user's code */}
-            <span className={`absolute left-0 bottom-0 h-1 bg-white -mb-2 transition-all duration-1000 ease-in-out ${isLoaded ? 'w-full' : 'w-0'}`}></span>
+            <span
+              aria-hidden="true"
+              className="absolute bottom-0 left-0 h-1 w-full bg-white"
+            />
           </h2>
         </div>
 
-        {/* First Marquee */}
-        <div className="mb-8"> {/* This margin adds space between the two marquees */}
-          <Marquee pauseOnHover={true} repeat={2}>
-            <div className="flex space-x-12 items-center pr-10">
-              <IconWithText src="/python.png" alt="Python" label="Python" />
-              <IconWithText src="/nodejs.png" alt="Node.js" label="Node.js" />
-              <IconWithText src="/js.png" alt="JavaScript" label="JavaScript" />
-              <IconWithText src="/java.png" alt="Java" label="Java" />
-              <IconWithText src="/tailwind.png" alt="Tailwind" label="Tailwind" />
-              <IconWithText src="/R.png" alt="R" label="R" />
+        <div className="mb-8">
+          <Marquee pauseOnHover repeat={2}>
+            <div className="flex items-center space-x-10 pr-8 sm:space-x-12 sm:pr-10">
+              {FIRST_ROW.map((item) => (
+                <IconWithText
+                  key={item.label}
+                  src={item.src}
+                  label={item.label}
+                />
+              ))}
             </div>
           </Marquee>
         </div>
 
-        {/* Second Marquee (Reverse Direction, Extra Padding) */}
         <div>
-          <Marquee pauseOnHover={true} reverse={true} repeat={2}>
-            <div className="flex space-x-12 items-center pr-10">
-              <IconWithText src="/typescript.png" alt="TypeScript" label="TypeScript" />
-              <IconWithText src="/react.png" alt="React" label="React" />
-              <IconWithText src="/html.png" alt="HTML" label="HTML" />
-              <IconWithText src="/css.png" alt="CSS" label="CSS" />
-              <IconWithText src="/c++.png" alt="C++" label="C++" />
-              <IconWithText src="/Julia.png" alt="Julia" label="Julia" />
-              <IconWithText src="/langchain.png" alt="Langchain" label="Langchain" />
+          <Marquee pauseOnHover reverse repeat={2}>
+            <div className="flex items-center space-x-10 pr-8 sm:space-x-12 sm:pr-10">
+              {SECOND_ROW.map((item) => (
+                <IconWithText
+                  key={item.label}
+                  src={item.src}
+                  label={item.label}
+                />
+              ))}
             </div>
           </Marquee>
         </div>
@@ -58,14 +75,20 @@ const MarqueeSec = () => {
 
 interface IconWithTextProps {
   src: string;
-  alt: string;
   label: string;
 }
 
-const IconWithText: React.FC<IconWithTextProps> = ({ src, alt, label }) => (
-  <div className="flex items-center space-x-4">
-    <Image src={src} alt={alt} width={64} height={64} /> {/* Set width and height for Image */}
-    <span className="text-white text-lg font-medium">{label}</span>
+const IconWithText: React.FC<IconWithTextProps> = ({ src, label }) => (
+  <div className="flex items-center space-x-3 sm:space-x-4">
+    <Image
+      src={src}
+      alt=""
+      width={56}
+      height={56}
+      aria-hidden="true"
+      className="h-12 w-12 object-contain sm:h-14 sm:w-14"
+    />
+    <span className="text-base font-medium text-white sm:text-lg">{label}</span>
   </div>
 );
 

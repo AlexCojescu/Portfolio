@@ -1,0 +1,36 @@
+name: Post-Deploy Contact Endpoint Verification
+
+on:
+  deployment_status:
+  workflow_dispatch:
+    inputs:
+      deploy_url:
+        description: "Target deployment URL to verify"
+        required: false
+        default: "https://www.alexandrucojescu.com"
+      send_resend_sink:
+        description: "Send live test email to delivered@resend.dev (requires CONTACT_SMOKE_TEST_SECRET)"
+        required: false
+        type: boolean
+        default: false
+
+jobs:
+  verify-contact-endpoint:
+    if: github.event_name == 'workflow_dispatch' || github.event.deployment_status.state == 'success'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Verify deployed /api/contact endpoint
+        env:
+          DEPLOY_URL: ${{ github.event_name == 'workflow_dispatch' && inputs.deploy_url || github.event.deployment_status.target_url || 'https://www.alexandrucojescu.com' }}
+          CONTACT_SMOKE_TEST_SECRET: ${{ secrets.CONTACT_SMOKE_TEST_SECRET }}
+          SMOKE_SEND_RESEND: ${{ (github.event_name == 'workflow_dispatch' && inputs.send_resend_sink) && '1' || '0' }}
+        run: node scripts/verify-webhook-deploy.mjs

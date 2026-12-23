@@ -30,6 +30,7 @@ const MOBILE_FADE_START_INDEX = 4;
 type ProjectCardsProps = {
   limit?: number;
   showLearnMore?: boolean;
+  headingAs?: "h1" | "h2";
 };
 
 type Project = {
@@ -318,6 +319,7 @@ const ProjectMediaLink = ({
 export default function ProjectCards({
   limit,
   showLearnMore = false,
+  headingAs = "h2",
 }: ProjectCardsProps) {
   const visibleProjects = limit ? projects.slice(0, limit) : projects;
   const isPreview = showLearnMore && limit === PREVIEW_LIMIT;
@@ -327,13 +329,27 @@ export default function ProjectCards({
 
   const ref = useOutsideClick(() => setCurrent(null));
 
+  useEffect(() => {
+    if (!current) return;
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        setCurrent(null);
+      }
+    };
+    document.addEventListener("keydown", handleKeyDown);
+    return () => document.removeEventListener("keydown", handleKeyDown);
+  }, [current]);
+
   const getImageFor = (p: (typeof projects)[number]) => {
     const idx = projects.findIndex((x) => x.id === p.id);
     return projectImages[idx] ?? projectImages[0];
   };
 
+  const HeadingTag = headingAs;
+  const CardTitleMotion = headingAs === "h1" ? motion.h2 : motion.h3;
+
   return (
-    <section className="relative min-h-screen bg-black py-16 px-4 sm:px-6 md:px-10 lg:px-16">
+    <section className="relative min-h-screen bg-black px-4 py-16 sm:px-6 md:px-10 lg:px-16">
       {/* Blur overlay */}
       <AnimatePresence>
         {current ? (
@@ -353,8 +369,11 @@ export default function ProjectCards({
           <div className="fixed inset-0 z-40 flex items-center justify-center px-4">
             <motion.div
               ref={ref}
+              role="dialog"
+              aria-modal="true"
+              aria-labelledby="expanded-project-title"
               layoutId={`project-card-${current.id}`}
-              className="flex max-h-[80vh] w-full max-w-xl flex-col items-start gap-4 overflow-hidden rounded-3xl border border-neutral-800/80 bg-gradient-to-b from-neutral-950 via-neutral-900 to-black p-4 sm:p-5 shadow-[0_30px_80px_rgba(0,0,0,0.9)]"
+              className="flex max-h-[80vh] w-full max-w-xl flex-col items-start gap-4 overflow-hidden rounded-3xl border border-neutral-800/80 bg-gradient-to-b from-neutral-950 via-neutral-900 to-black p-4 shadow-[0_30px_80px_rgba(0,0,0,0.9)] sm:p-5"
             >
               <div className="flex w-full items-start gap-3 sm:gap-4">
                 <ProjectMediaLink
@@ -367,7 +386,7 @@ export default function ProjectCards({
                 >
                   <motion.div
                     layoutId={`project-image-${current.id}`}
-                    className="relative h-16 w-24 sm:h-20 sm:w-28 overflow-hidden rounded-xl border border-neutral-700/70 bg-neutral-900"
+                    className="relative h-16 w-24 overflow-hidden rounded-xl border border-neutral-700/70 bg-neutral-900 sm:h-20 sm:w-28"
                   >
                     <Image
                       src={getImageFor(current)}
@@ -381,34 +400,36 @@ export default function ProjectCards({
 
                 <div className="flex grow flex-col gap-1">
                   <ProjectMediaLink href={current.href}>
-                    <motion.h3
+                    <CardTitleMotion
+                      id="expanded-project-title"
                       layoutId={`project-title-${current.id}`}
                       className={cn(
-                        "text-base sm:text-lg font-semibold text-white",
+                        "text-base font-semibold text-white sm:text-lg",
                         current.href &&
                           "cursor-pointer transition hover:text-indigo-200 hover:underline"
                       )}
                     >
                       {current.title}
-                    </motion.h3>
+                    </CardTitleMotion>
                   </ProjectMediaLink>
                   <motion.p
                     layoutId={`project-desc-${current.id}`}
-                    className="text-xs sm:text-sm text-neutral-300"
+                    className="text-xs text-neutral-300 sm:text-sm"
                   >
                     {current.desc}
                   </motion.p>
                   <motion.div
                     layoutId={`project-meta-${current.id}`}
-                    className="text-[11px] sm:text-xs text-neutral-500"
+                    className="text-[11px] text-neutral-400 sm:text-xs"
                   >
                     {current.metadata}
                   </motion.div>
                 </div>
 
                 <button
+                  type="button"
                   onClick={() => setCurrent(null)}
-                  className="ml-1 rounded-full bg-neutral-900/70 px-2 py-1 text-[11px] font-medium text-neutral-300 hover:bg-neutral-800"
+                  className="ml-1 rounded-full bg-neutral-900/70 px-2.5 py-1 text-[11px] font-medium text-neutral-200 hover:bg-neutral-800"
                 >
                   Close
                 </button>
@@ -420,7 +441,7 @@ export default function ProjectCards({
                 animate={{ opacity: 1, filter: "blur(0px)" }}
                 exit={{ opacity: 0, filter: "blur(3px)" }}
                 transition={{ duration: 0.3, ease: "easeInOut" }}
-                className="w-full text-xs sm:text-sm text-neutral-300 pr-1 overflow-y-auto"
+                className="w-full overflow-y-auto pr-1 text-xs text-neutral-300 sm:text-sm"
               >
                 {current.longDesc}
               </motion.div>
@@ -430,14 +451,14 @@ export default function ProjectCards({
                   {current.icons.map(({ Icon, label }) => (
                     <div
                       key={label}
-                      className="flex items-center gap-1.5 rounded-full bg-neutral-900/70 px-3 py-1 text-[11px] sm:text-xs text-neutral-300"
+                      className="flex items-center gap-1.5 rounded-full bg-neutral-900/70 px-3 py-1 text-[11px] text-neutral-300 sm:text-xs"
                     >
-                      <Icon className="h-4 w-4" />
+                      <Icon className="h-4 w-4" aria-hidden="true" />
                       <span>{label}</span>
                     </div>
                   ))}
                 </div>
-                <span className="text-[10px] sm:text-xs text-neutral-500">
+                <span className="text-[10px] text-neutral-400 sm:text-xs">
                   Tap outside to close
                 </span>
               </div>
@@ -448,21 +469,20 @@ export default function ProjectCards({
 
       {/* Base content */}
       <div className="mx-auto max-w-6xl">
-      <header className="mb-8 flex flex-col gap-3 md:mb-10 md:flex-row md:items-end md:justify-between">
-      <div>
-        <h2 className="text-2xl font-semibold tracking-tight text-white sm:text-3xl md:text-4xl">
-          Projects
-        </h2>
-        <p className="mt-2 max-w-xl text-xs text-neutral-400 sm:text-sm md:text-base">
-          Systems, models, and tools built across AI, data, and automation.
-        </p>
-      </div>
+        <header className="mb-8 flex flex-col gap-3 md:mb-10 md:flex-row md:items-end md:justify-between">
+          <div>
+            <HeadingTag className="text-2xl font-semibold tracking-tight text-white sm:text-3xl md:text-4xl">
+              Projects
+            </HeadingTag>
+            <p className="mt-2 max-w-xl text-xs text-neutral-400 sm:text-sm md:text-base">
+              Systems, models, and tools built across AI, data, and automation.
+            </p>
+          </div>
 
-      <p className="mt-1 text-[10px] sm:text-xs uppercase tracking-[0.18em] text-neutral-500 md:mt-0 text-right">
-        2019 &ndash; 2026
-      </p>
-    </header>
-
+          <p className="mt-1 text-right text-[10px] uppercase tracking-[0.18em] text-neutral-400 sm:text-xs md:mt-0">
+            2019 &ndash; 2026
+          </p>
+        </header>
 
         <div className={cn("relative", isPreview && "pb-4")}>
           <div className="grid grid-cols-2 gap-3 sm:gap-4 md:gap-5 xl:grid-cols-3 xl:gap-6">
@@ -484,69 +504,83 @@ export default function ProjectCards({
                 )
               );
 
+              const isFadedOut = isPreview && idx >= FADE_START_INDEX;
+
               return (
                 <div
                   key={proj.id}
+                  aria-hidden={isFadedOut ? true : undefined}
                   className={getPreviewItemClass(idx, fadeClass, isPreview)}
                 >
-                <motion.article
-                  layoutId={`project-card-${proj.id}`}
-                  onClick={() => setCurrent(proj)}
-                  className="relative flex h-full cursor-pointer flex-col overflow-hidden rounded-2xl border border-neutral-800/80 bg-gradient-to-b from-neutral-900/80 via-neutral-900/60 to-black/80 p-3 shadow-[0_0_30px_rgba(0,0,0,0.8)] sm:rounded-3xl sm:p-4"
-                >
-                  <div className="pointer-events-none absolute inset-x-6 top-0 h-20 translate-y-[-40%] rounded-full bg-gradient-to-b from-indigo-500/40 via-purple-500/10 to-transparent opacity-0 blur-3xl sm:inset-x-10 sm:h-24" />
-
-                  <motion.div
-                    layoutId={`project-image-${proj.id}`}
-                    className="relative mb-2 h-24 w-full overflow-hidden rounded-xl border border-neutral-700/70 bg-neutral-900 sm:mb-3 sm:h-36 sm:rounded-2xl md:h-40"
+                  <motion.article
+                    layoutId={`project-card-${proj.id}`}
+                    role="button"
+                    tabIndex={isFadedOut ? -1 : 0}
+                    onClick={() => setCurrent(proj)}
+                    onKeyDown={(event) => {
+                      if (event.key === "Enter" || event.key === " ") {
+                        event.preventDefault();
+                        setCurrent(proj);
+                      }
+                    }}
+                    className="relative flex h-full cursor-pointer flex-col overflow-hidden rounded-2xl border border-neutral-800/80 bg-gradient-to-b from-neutral-900/80 via-neutral-900/60 to-black/80 p-3 shadow-[0_0_30px_rgba(0,0,0,0.8)] sm:rounded-3xl sm:p-4"
                   >
-                    <Image
-                      src={getImageFor(proj)}
-                      alt={proj.title}
-                      fill
-                      className="object-cover"
-                      sizes="(max-width: 1280px) 50vw, 400px"
-                      priority={idx < 4}
-                    />
-                    <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/60 via-black/10 to-transparent opacity-70 mix-blend-multiply" />
-                  </motion.div>
+                    <div className="pointer-events-none absolute inset-x-6 top-0 h-20 translate-y-[-40%] rounded-full bg-gradient-to-b from-indigo-500/40 via-purple-500/10 to-transparent opacity-0 blur-3xl sm:inset-x-10 sm:h-24" />
 
-                  <div className="flex flex-1 flex-col">
-                    <motion.h3
-                      layoutId={`project-title-${proj.id}`}
-                      className="mb-1 line-clamp-2 text-[13px] font-semibold leading-snug text-white sm:text-base md:text-lg"
+                    <motion.div
+                      layoutId={`project-image-${proj.id}`}
+                      className="relative mb-2 h-24 w-full overflow-hidden rounded-xl border border-neutral-700/70 bg-neutral-900 sm:mb-3 sm:h-36 sm:rounded-2xl md:h-40"
                     >
-                      {proj.title}
-                    </motion.h3>
-                    <motion.p
-                      layoutId={`project-desc-${proj.id}`}
-                      className="mb-2 line-clamp-3 text-[10px] leading-relaxed text-neutral-300 sm:mb-3 sm:line-clamp-none sm:text-xs md:text-sm"
-                    >
-                      {proj.desc}
-                    </motion.p>
+                      <Image
+                        src={getImageFor(proj)}
+                        alt={proj.title}
+                        fill
+                        className="object-cover"
+                        sizes="(max-width: 1280px) 50vw, 400px"
+                        priority={headingAs === "h1" && idx < 4}
+                      />
+                      <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/60 via-black/10 to-transparent opacity-70 mix-blend-multiply" />
+                    </motion.div>
 
-                    <div className="mt-auto flex items-center justify-between gap-1 pt-1">
-                      <motion.div
-                        layoutId={`project-meta-${proj.id}`}
-                        className="flex gap-1.5 sm:gap-2"
+                    <div className="flex flex-1 flex-col">
+                      <CardTitleMotion
+                        layoutId={`project-title-${proj.id}`}
+                        className="mb-1 line-clamp-2 text-[13px] font-semibold leading-snug text-white sm:text-base md:text-lg"
                       >
-                        {proj.icons.map(({ Icon, label }) => (
-                          <button
-                            key={label}
-                            type="button"
-                            title={label}
-                            className="flex h-7 w-7 items-center justify-center rounded-full bg-neutral-900/60 text-neutral-300 ring-1 ring-neutral-700/60 sm:h-8 sm:w-8"
-                          >
-                            <Icon className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
-                          </button>
-                        ))}
-                      </motion.div>
-                      <span className="hidden text-[10px] text-neutral-500 sm:inline sm:text-xs">
-                        Tap for details
-                      </span>
+                        {proj.title}
+                      </CardTitleMotion>
+                      <motion.p
+                        layoutId={`project-desc-${proj.id}`}
+                        className="mb-2 line-clamp-3 text-[10px] leading-relaxed text-neutral-300 sm:mb-3 sm:line-clamp-none sm:text-xs md:text-sm"
+                      >
+                        {proj.desc}
+                      </motion.p>
+
+                      <div className="mt-auto flex items-center justify-between gap-1 pt-1">
+                        <motion.div
+                          layoutId={`project-meta-${proj.id}`}
+                          className="flex gap-1.5 sm:gap-2"
+                        >
+                          {proj.icons.map(({ Icon, label }) => (
+                            <span
+                              key={label}
+                              title={label}
+                              aria-label={label}
+                              className="flex h-7 w-7 items-center justify-center rounded-full bg-neutral-900/60 text-neutral-300 ring-1 ring-neutral-700/60 sm:h-8 sm:w-8"
+                            >
+                              <Icon
+                                className="h-3.5 w-3.5 sm:h-4 sm:w-4"
+                                aria-hidden="true"
+                              />
+                            </span>
+                          ))}
+                        </motion.div>
+                        <span className="hidden text-[10px] text-neutral-400 sm:inline sm:text-xs">
+                          Tap for details
+                        </span>
+                      </div>
                     </div>
-                  </div>
-                </motion.article>
+                  </motion.article>
                 </div>
               );
             })}
@@ -555,7 +589,7 @@ export default function ProjectCards({
           {isPreview ? (
             <>
               <div
-                aria-hidden
+                aria-hidden="true"
                 className="projects-preview-fade-overlay pointer-events-none absolute inset-x-0 bottom-0 h-[34%] sm:h-[32%] xl:h-[56%]"
               />
               <div className="absolute inset-x-0 bottom-24 z-10 flex justify-center sm:bottom-28 md:bottom-32 xl:bottom-64">
